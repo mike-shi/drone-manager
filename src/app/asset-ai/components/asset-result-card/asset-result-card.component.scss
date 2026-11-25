@@ -1,0 +1,108 @@
+.result-card {
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.result-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--ai-muted);
+  border-bottom: 1px solid var(--ai-border);
+}
+.result-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.result-card__chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--ai-border);
+  color: #475569;
+}
+.chip--accent {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #059669;
+}
+.chip--primary {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #2563eb;
+}
+.result-card__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.result-table__wrap {
+  max-height: 280px;
+  overflow: auto;
+}
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.result-table thead th {
+  text-align: left;
+  padding: 8px 12px;
+  background: var(--ai-muted);
+  color: #475569;
+  font-weight: 500;
+  border-bottom: 1px solid var(--ai-border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.result-table tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ai-border);
+  color: #0f172a;
+}
+.result-table tbody tr:hover {
+  background: var(--ai-muted);
+}
+.mono {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+}
+.status-badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.status-badge--instock {
+  background: #ecfdf5;
+  color: #059669;
+}
+.result-card__foot {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--ai-border);
+}
+.result-card__foot a {
+  color: #2563eb;
+  cursor: pointer;
+}

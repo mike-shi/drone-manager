@@ -1,0 +1,81 @@
+<div class="draft-card" *ngIf="draft">
+  <div class="draft-card__head">
+    <div class="draft-card__title">
+      <span nz-icon nzType="audit" nzTheme="outline"></span>
+      工单草稿 · {{ draft.type }}
+    </div>
+    <span class="draft-card__badge">AI 生成 · 请核对</span>
+  </div>
+
+  <div class="draft-card__body">
+    <div class="draft-form">
+      <div class="draft-form__row">
+        <div class="draft-form__label">工单类型</div>
+        <div class="draft-form__value">{{ draft.type }}</div>
+      </div>
+      <div class="draft-form__row">
+        <div class="draft-form__label">排期 <span class="req">*</span></div>
+        <div class="draft-form__value draft-form__date">{{ draft.startDate || '待填写' }} → {{ draft.endDate || '待填写' }}</div>
+      </div>
+      <div class="draft-form__row">
+        <div class="draft-form__label">关联资产 <span class="req">*</span></div>
+        <div class="draft-form__assets">
+          <span class="asset-tag" *ngFor="let a of draft.assets">
+            {{ a.no || a }}
+            <span class="asset-tag__x" (click)="removeAsset(a.no)">×</span>
+          </span>
+          <span class="assets-empty" *ngIf="draft.assets.length === 0">未选择</span>
+        </div>
+      </div>
+      <div class="draft-form__row">
+        <div class="draft-form__label">源位置 <span class="req">*</span></div>
+        <div class="draft-form__value">
+          <input class="draft-form__input" [(ngModel)]="draft.from" placeholder="如：机房A" />
+        </div>
+      </div>
+      <div class="draft-form__row">
+        <div class="draft-form__label">目标位置 <span class="req">*</span></div>
+        <div class="draft-form__value">
+          <input class="draft-form__input" [(ngModel)]="draft.to" placeholder="如：机房B" />
+        </div>
+      </div>
+      <div class="draft-form__row">
+        <div class="draft-form__label">责任人</div>
+        <div class="draft-form__value">
+          <input class="draft-form__input" [(ngModel)]="draft.owner" placeholder="选择责任人" />
+        </div>
+      </div>
+      <div class="draft-form__row">
+        <div class="draft-form__label">备注</div>
+        <div class="draft-form__value">
+          <input class="draft-form__input" [(ngModel)]="draft.remark" placeholder="可选" />
+        </div>
+      </div>
+    </div>
+
+    <div class="draft-card__bpmn">
+      <newcmdb-bpmn-preview [type]="draft.type"></newcmdb-bpmn-preview>
+    </div>
+  </div>
+
+  <div class="slot-progress">
+    <span>槽位完成度</span>
+    <div class="slot-progress__bar">
+      <div class="slot-progress__fill" [style.width.%]="slotPercent"></div>
+    </div>
+    <span>{{ filledSlots }}/{{ totalSlots }}</span>
+  </div>
+
+  <div class="draft-card__foot">
+    <button nz-button nzType="default" (click)="bringToChat()">带入聊天补充</button>
+    <button
+      nz-button
+      nzType="primary"
+      [disabled]="!canSubmit"
+      [nzLoading]="isSubmitting"
+      (click)="onSubmit()"
+    >
+      提交工单
+    </button>
+  </div>
+</div>

@@ -5,7 +5,9 @@ import { TrajectoryComponent } from './modules/trajectory/trajectory.component';
 import { InfrastructureComponent } from './modules/infrastructure/infrastructure.component';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'scene', pathMatch: 'full' },
+  { path: '', redirectTo: 'ai-asset', pathMatch: 'full' },
+  { path: 'ai-asset',
+    loadChildren: () => import('./asset-ai/asset-ai.module').then( m => m.AssetAiModule)},
   { path: 'scene', component: SceneComponent },
   { path: 'trajectory', component: TrajectoryComponent },
   { path: 'infrastructure', component: InfrastructureComponent },

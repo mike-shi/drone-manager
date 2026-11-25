@@ -5,5 +5,6 @@ export const environment = {
   },
   api: {
     baseUrl: '/api',
+    useMock: true,
   },
 };

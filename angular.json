@@ -47,9 +47,15 @@
                 "glob": "**/*",
                 "input": "./node_modules/cesium/Build/Cesium/Widgets",
                 "output": "./assets/cesium/Widgets"
+              },
+              {
+                "glob": "**/*",
+                "input": "./node_modules/@ant-design/icons-angular/src/inline-svg/",
+                "output": "/assets/"
               }
             ],
             "styles": [
+              "src/theme.less",
               "node_modules/cesium/Build/Cesium/Widgets/widgets.css",
               "src/styles.scss"
             ],

@@ -1,0 +1,56 @@
+<div class="result-card" *ngIf="artifact">
+  <div class="result-card__head">
+    <div class="result-card__title">
+      <span nz-icon nzType="database" nzTheme="outline"></span>
+      {{ artifact.title }}
+    </div>
+    <div class="result-card__chips">
+      <span class="chip" *ngFor="let f of artifact.filters" [class]="'chip--' + f.tone">{{ f.label }}</span>
+    </div>
+    <div class="result-card__actions">
+      <button nz-button nzSize="small" (click)="exportCsv()">
+        <span nz-icon nzType="download" nzTheme="outline"></span>导出 CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="result-table__wrap">
+    <table class="result-table">
+      <thead>
+        <tr>
+          <th style="width: 40px">
+            <label nz-checkbox [ngModel]="allChecked" [nzIndeterminate]="indeterminate" (ngModelChange)="onAllChecked($event)"></label>
+          </th>
+          <th>资产编号</th>
+          <th>名称</th>
+          <th>位置</th>
+          <th>型号</th>
+          <th>责任人</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of artifact.rows">
+          <td>
+            <label
+              nz-checkbox
+              [ngModel]="checkedRows.has(row.no)"
+              (ngModelChange)="onItemChecked(row.no, $event)"
+            ></label>
+          </td>
+          <td class="mono">{{ row.no }}</td>
+          <td>{{ row.name }}</td>
+          <td>{{ row.location }}</td>
+          <td class="mono">{{ row.model }}</td>
+          <td>{{ row.owner }}</td>
+          <td><span class="status-badge" [class.status-badge--instock]="row.status === '在库'">{{ row.status }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="result-card__foot">
+    <span>{{ artifact.summary }}</span>
+    <a (click)="initiateWorkOrder()">选中行发起工单 →</a>
+  </div>
+</div>

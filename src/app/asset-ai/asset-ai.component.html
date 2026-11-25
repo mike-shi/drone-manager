@@ -1,0 +1,208 @@
+<div class="asset-ai-page common-container">
+  <div class="ai-layout">
+    <!-- ===== CHAT COLUMN ===== -->
+    <section class="chat-col">
+      <!-- Agent header -->
+      <div class="agent-bar">
+        <div class="agent-bar__avatar" [class.is-thinking]="isStreaming">
+          <span nz-icon nzType="robot" nzTheme="outline"></span>
+        </div>
+        <div class="agent-bar__meta">
+          <div class="agent-bar__name">{{ currentEmployee.name }}</div>
+          <div class="agent-bar__sub">
+            {{ isStreaming ? '正在处理…' : (isMockMode ? '本地 Mock 模式 · 可离线演示' : '资产管理专员 · 默认模型') }}
+          </div>
+        </div>
+        <div class="agent-bar__actions">
+          <button nz-button nzSize="small" nzType="default" (click)="exportConversation()">
+            <span nz-icon nzType="download"></span>导出
+          </button>
+          <button nz-button nzSize="small" nzType="default" (click)="newConversation()">
+            <span nz-icon nzType="plus"></span>新建
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div #messagesContainer class="messages" role="log" aria-live="polite">
+        <!-- Empty state -->
+        <div class="empty-state" *ngIf="messages.length === 0">
+          <div class="empty-state__icon"><span nz-icon nzType="robot" nzTheme="outline"></span></div>
+          <h2>你好，我是资产助手</h2>
+          <p>可以从查询资产、发起工单、生成报表切入，让我帮你完成资产管理。</p>
+          <div class="starter-grid">
+            <button class="starter" *ngFor="let s of starters" (click)="onStarter(s.text)">
+              <span nz-icon [nzType]="s.icon" nzTheme="outline"></span>
+              <span>{{ s.text }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Message list -->
+        <div
+          class="msg"
+          *ngFor="let msg of messages; let i = index"
+          [class.msg--user]="msg.role === 'user'"
+          [class.msg--ai]="msg.role === 'ai'"
+        >
+          <div class="msg__avatar" [class.msg__avatar--user]="msg.role === 'user'">
+            <span nz-icon [nzType]="msg.role === 'user' ? 'user' : 'robot'" nzTheme="outline"></span>
+          </div>
+          <div class="msg__body">
+            <div class="msg__author">{{ msg.role === 'user' ? (currentUser.userName || '我') : currentEmployee.name }}</div>
+            <div class="msg__bubble">
+              <!-- Thinking dots -->
+              <div class="thinking-dots" *ngIf="msg.isThinking && !msg.content && (!msg.steps || msg.steps.length === 0)">
+                <span></span><span></span><span></span>
+              </div>
+
+              <!-- Process panel -->
+              <div class="process" *ngIf="msg.steps && msg.steps.length > 0">
+                <div class="process__summary" (click)="msg._expanded = !msg._expanded">
+                  <span class="process__icon" [class.is-spin]="isStreaming"><span nz-icon nzType="loading" *ngIf="isStreaming"></span><span nz-icon nzType="check-circle" nzTheme="outline" *ngIf="!isStreaming"></span></span>
+                  <strong>分析过程</strong>
+                  <em>{{ msg.steps.length }} 步</em>
+                  <span class="process__state">{{ isStreaming ? '进行中' : '已完成' }}</span>
+                </div>
+                <div class="process__body" *ngIf="msg?._expanded">
+                  <div class="process__step" *ngFor="let step of msg.steps" [class.process__step--tool]="step.type === 'tool'">
+                    <span class="process__step-icon">
+                      <span nz-icon [nzType]="step.type === 'tool' ? 'tool' : 'bulb'" nzTheme="outline"></span>
+                    </span>
+                    <span>
+                      <span class="process__step-name">{{ step.type === 'tool' ? step.tool?.name : '思考' }}</span>
+                      <div class="process__step-args" *ngIf="step.type === 'tool'">{{ step.tool?.args }}</div>
+                      <div class="process__step-args" *ngIf="step.type === 'reasoning'">{{ step.content }}</div>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Loading text -->
+              <div class="loading-text" *ngIf="msg.isThinking && loadingText && !msg.content">{{ loadingText }}</div>
+
+              <!-- Content -->
+              <div class="msg__content" *ngIf="msg.content" [innerHTML]="msg.content | markdown"></div>
+
+              <!-- Artifact: query result -->
+              <newcmdb-asset-result-card
+                *ngIf="msg.artifact && msg.artifact.kind === 'query_result'"
+                [artifact]="msg.artifact"
+                (createWorkOrder)="onAssetsToWorkOrder($event)"
+              ></newcmdb-asset-result-card>
+
+              <!-- Artifact: work order draft -->
+              <newcmdb-work-order-draft-card
+                *ngIf="msg.artifact && msg.artifact.kind === 'work_order_draft'"
+                [artifact]="msg.artifact"
+                (submit)="onWorkOrderSubmit($event)"
+              ></newcmdb-work-order-draft-card>
+
+              <!-- Artifact: work order created -->
+              <div class="created-card" *ngIf="msg.artifact && msg.artifact.kind === 'work_order_created'">
+                <div class="created-card__icon"><span nz-icon nzType="check" nzTheme="outline"></span></div>
+                <div class="created-card__body">
+                  <div class="created-card__title">工单已创建，进入审批中</div>
+                  <div class="created-card__no">工单号：{{ msg.artifact.requestNo }}</div>
+                </div>
+                <a class="created-card__link" (click)="navigate('/pages/process-center/my')">前往工单中心 →</a>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="msg__actions" *ngIf="msg.role === 'ai' && msg.content">
+              <button class="msg__action" (click)="copyMessage(msg.content)"><span nz-icon nzType="copy" nzTheme="outline"></span>复制</button>
+              <button class="msg__action" (click)="quoteMessage(msg.content)"><span nz-icon nzType="message" nzTheme="outline"></span>追问</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <div class="composer">
+        <div class="composer__box">
+          <textarea
+            #inputEl
+            class="composer__input"
+            rows="2"
+            [(ngModel)]="input"
+            [placeholder]="'给资产助手一个任务…  Enter 发送 · Shift+Enter 换行'"
+            (keydown)="onEnter($event)"
+          ></textarea>
+          <div class="composer__toolbar">
+            <div class="composer__left">
+              <span class="composer__state" [class.is-active]="isStreaming">{{ isStreaming ? loadingText : '就绪' }}</span>
+            </div>
+            <button
+              class="send-btn"
+              [class.is-stop]="isStreaming"
+              [disabled]="(!input.trim() && !isStreaming)"
+              (click)="isStreaming ? handleStop() : handleSend()"
+            >
+              <span nz-icon [nzType]="isStreaming ? 'stop' : 'send'" nzTheme="outline"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SIDE COLUMN ===== -->
+    <aside class="side-col">
+      <!-- Operation stats -->
+      <div class="side-section side-section--stats">
+        <div class="side-section__title">
+          <span>我的资产态势</span>
+          <span nz-icon nzType="bar-chart" nzTheme="outline"></span>
+        </div>
+        <div class="stats-main">
+          <div class="stat-tile stat-tile--accent">
+            <span>在库</span>
+            <strong>{{ operationStats.inStock ?? '—' }}</strong>
+          </div>
+          <div class="stat-tile stat-tile--primary">
+            <span>在用</span>
+            <strong>{{ operationStats.inUse ?? '—' }}</strong>
+          </div>
+        </div>
+        <div class="stats-strip">
+          <span><strong>{{ operationStats.repair ?? '—' }}</strong>维修</span>
+          <span><strong>{{ operationStats.scrap ?? '—' }}</strong>报废</span>
+          <span><strong>{{ operationStats.borrow ?? '—' }}</strong>借出</span>
+        </div>
+      </div>
+
+      <!-- Quick entries -->
+      <div class="side-section">
+        <div class="side-section__title"><span>快捷入口</span></div>
+        <div class="entry-grid">
+          <button
+            class="entry"
+            *ngFor="let e of quickEntries"
+            [class]="'entry--' + e.tone"
+            (click)="navigate(e.url)"
+          >
+            <span class="entry__icon"><span nz-icon [nzType]="e.icon" nzTheme="outline"></span></span>
+            <span><strong>{{ e.title }}</strong><em>{{ e.desc }}</em></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="side-section side-section--history">
+        <div class="side-section__title">
+          <span>最近会话</span>
+          <span class="history-count">{{ historyList.length }}</span>
+        </div>
+        <div class="history-list" *ngIf="historyList.length > 0; else noHistory">
+          <div class="history-item" *ngFor="let h of historyList">
+            <strong>{{ h.title }}</strong>
+            <span>{{ h.time }}</span>
+          </div>
+        </div>
+        <ng-template #noHistory>
+          <div class="history-empty">暂无历史会话</div>
+        </ng-template>
+      </div>
+    </aside>
+  </div>
+</div>
