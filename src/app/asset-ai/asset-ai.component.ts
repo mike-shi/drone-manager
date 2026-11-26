@@ -313,7 +313,6 @@ export class AssetAiComponent implements OnInit, OnDestroy {
   async flowSearch(text: string): Promise<void> {
     const aiMsg = this.addAiThinking();
     let queryExecuted = false;
-    // console.log(aiMsg, text)
 
     await this.runStream(aiMsg, text, {
       scene: 'ASSET_QUERY',
