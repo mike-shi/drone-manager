@@ -1,0 +1,94 @@
+<section class="page-view">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">统一检索</div>
+      <h1>找到可信、可用的知识</h1>
+      <p class="page-description">关键词与语义检索统一入口，结果、摘要和预览链接均通过全链路权限过滤。</p>
+    </div>
+  </div>
+
+  <form class="search-page-form" (ngSubmit)="doSearch()">
+    <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
+    <label class="sr-only" for="searchPageInput">搜索知识</label>
+    <input id="searchPageInput" name="keyword" [(ngModel)]="keyword" type="search" autocomplete="off">
+    <button class="button button-primary" type="submit">检索</button>
+  </form>
+
+  <div class="search-page-meta">
+    <div class="search-meta-left">
+      <span>找到 <strong>{{ resultCount }}</strong> 条与“<strong>{{ keyword }}</strong>”相关的结果</span>
+      <span class="tag tag-success"><svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>已按权限过滤</span>
+      <span class="tag">用时 0.82 秒</span>
+    </div>
+    <label class="sr-only" for="searchSort">结果排序</label>
+    <select class="select-control" id="searchSort" [(ngModel)]="sortBy" name="sortBy">
+      <option>按相关度</option>
+      <option>按更新时间</option>
+      <option>按权威等级</option>
+    </select>
+  </div>
+
+  <div class="search-layout">
+    <aside class="surface facet-panel" aria-label="检索筛选">
+      <div class="facet-group" *ngFor="let facet of facets">
+        <div class="facet-title">{{ facet.title }} <span class="tag">全部</span></div>
+        <label class="facet-option" *ngFor="let option of facet.options">
+          <input
+            [type]="facet.multi ? 'checkbox' : 'radio'"
+            [name]="facet.key"
+            [checked]="isFacetChecked(facet, option.value)"
+            (change)="toggleFacet(facet, option.value)"
+          >
+          {{ option.label }}
+          <small *ngIf="option.count">{{ option.count }}</small>
+        </label>
+      </div>
+    </aside>
+
+    <section class="search-results" aria-label="检索结果">
+      <div class="result-list" *ngIf="!isEmpty; else emptyState">
+        <article class="result-card" *ngFor="let item of results">
+          <div class="result-card-head">
+            <div>
+              <h3>
+                <button class="result-title-button" type="button" (click)="openPreview(item.title)">{{ item.title }}</button>
+              </h3>
+              <div class="preview-tags">
+                <span class="tag" *ngFor="let tag of item.tags" [ngClass]="tag.cls">{{ tag.text }}</span>
+              </div>
+            </div>
+            <button
+              class="row-action"
+              type="button"
+              aria-label="收藏"
+              [class.favorite-active]="isFavorite(item.id)"
+              (click)="toggleFavorite(item.id)"
+            >
+              <svg aria-hidden="true"><use href="#kb-icon-bookmark"></use></svg>
+            </button>
+          </div>
+          <p class="result-snippet" [innerHTML]="highlight(item.snippet, item.keyword)"></p>
+          <div class="meta-line">
+            <span><svg aria-hidden="true"><use href="#kb-icon-building"></use></svg>{{ item.dept }}</span>
+            <span><svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg>{{ item.updated }}</span>
+            <span><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg>{{ item.fileType }}</span>
+            <span><svg aria-hidden="true"><use href="#kb-icon-eye"></use></svg>{{ item.views }}</span>
+          </div>
+          <div class="result-evidence">
+            <span class="source-badge"><svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>{{ item.evidence }}</span>
+            <span class="source-badge"><svg aria-hidden="true"><use href="#kb-icon-check"></use></svg>{{ item.authority }}</span>
+          </div>
+        </article>
+      </div>
+
+      <ng-template #emptyState>
+        <div class="empty-state">
+          <span class="empty-icon"><svg aria-hidden="true"><use href="#kb-icon-search"></use></svg></span>
+          <h3>未找到匹配知识</h3>
+          <p>试试减少筛选条件、使用更短的关键词，或浏览"财务管理"目录。</p>
+          <button class="button button-secondary" type="button" (click)="browseDirectory()">浏览知识目录</button>
+        </div>
+      </ng-template>
+    </section>
+  </div>
+</section>

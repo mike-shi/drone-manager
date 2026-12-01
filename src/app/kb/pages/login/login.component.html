@@ -1,0 +1,256 @@
+<svg class="login-sprite" aria-hidden="true">
+  <symbol id="lk-icon-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 1 4 16.5z"></path><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 0 2.5-2.5z"></path><path d="M8 7h1M15 7h1"></path></symbol>
+  <symbol id="lk-icon-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 7.9-8 9-4.6-1.1-8-4-8-9V6z"></path><path d="m9 12 2 2 4-5"></path></symbol>
+  <symbol id="lk-icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></symbol>
+  <symbol id="lk-icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></symbol>
+  <symbol id="lk-icon-mobile" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></symbol>
+  <symbol id="lk-icon-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6"></path><circle cx="12" cy="12" r="2.5"></circle></symbol>
+  <symbol id="lk-icon-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"></path><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3.3 4M6.2 8.2A16 16 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 3.2-.6"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></symbol>
+  <symbol id="lk-icon-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></symbol>
+  <symbol id="lk-icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+  <symbol id="lk-icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"></path></symbol>
+  <symbol id="lk-icon-building" viewBox="0 0 24 24"><path d="M4 21V6l8-3v18M12 21V9l8 3v9"></path><path d="M7 8h2M7 12h2M7 16h2M16 13h1M16 17h1M2 21h20"></path></symbol>
+  <symbol id="lk-icon-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M17 6l2 2M15 8l2 2"></path></symbol>
+  <symbol id="lk-icon-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM19 19h2v2h-2z"></path></symbol>
+</svg>
+
+<div class="login-page">
+  <a class="login-skip" href="#authForm">跳至{{ mode === 'login' ? '登录' : '注册' }}表单</a>
+
+  <aside class="login-brand" aria-label="品牌与安全信息">
+    <div class="brand-mark">
+      <svg aria-hidden="true"><use href="#lk-icon-book"></use></svg>
+      <span>集团知识中心</span>
+    </div>
+
+    <div class="brand-message">
+      <p class="brand-eyebrow">KNOWLEDGE HUB · ENTERPRISE</p>
+      <h1>让每一项知识，<br>都可信、可找、可用。</h1>
+      <p class="brand-sub">统一入口汇聚集团制度、标准与经验，按组织与密级精准授权，全流程可追溯。</p>
+    </div>
+
+    <ul class="brand-points">
+      <li><span class="point-icon"><svg aria-hidden="true"><use href="#lk-icon-shield"></use></svg></span><div><strong>权限实时生效</strong><small>服务端鉴权，授权与收权即时同步</small></div></li>
+      <li><span class="point-icon"><svg aria-hidden="true"><use href="#lk-icon-key"></use></svg></span><div><strong>统一身份登录</strong><small>集团域账号一次认证，全平台通行</small></div></li>
+      <li><span class="point-icon"><svg aria-hidden="true"><use href="#lk-icon-check"></use></svg></span><div><strong>来源可信可追溯</strong><small>每一条知识都有责任人与版本记录</small></div></li>
+    </ul>
+
+    <div class="brand-foot">
+      <span><svg aria-hidden="true"><use href="#lk-icon-lock"></use></svg>企业级加密传输</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span>内部系统 · 仅限授权用户</span>
+    </div>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-card">
+      <header class="card-head">
+        <p class="card-eyebrow">{{ mode === 'login' ? '欢迎回来' : '加入知识中心' }}</p>
+        <h2>{{ mode === 'login' ? '登录知识工作台' : '创建企业账号' }}</h2>
+        <p class="card-desc">{{ mode === 'login' ? '请使用手机号与密码登录' : '填写手机号与昵称，注册后即可按授权查阅知识' }}</p>
+      </header>
+
+      <div class="mode-switch" role="tablist" aria-label="登录或注册">
+        <button
+          type="button"
+          role="tab"
+          [class.active]="mode === 'login'"
+          [attr.aria-selected]="mode === 'login'"
+          (click)="setMode('login')"
+        >登录</button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="mode === 'register'"
+          [attr.aria-selected]="mode === 'register'"
+          (click)="setMode('register')"
+        >注册</button>
+      </div>
+
+      <!-- 错误摘要：提交失败后聚焦，链接到具体字段 -->
+      <div
+        class="error-summary"
+        id="errorSummary"
+        #errorSummary
+        *ngIf="submitted && (formErrorList.length || authError)"
+        role="alert"
+        tabindex="-1"
+        aria-labelledby="errorSummaryTitle"
+      >
+        <div class="error-summary-head">
+          <svg aria-hidden="true"><use href="#lk-icon-alert"></use></svg>
+          <strong id="errorSummaryTitle">{{ mode === 'login' ? '登录未成功' : '注册未成功' }}，请检查以下问题</strong>
+        </div>
+        <ul *ngIf="formErrorList.length">
+          <li *ngFor="let err of formErrorList">
+            <a [href]="'#' + err.id" (click)="focusField($event, err.id)">{{ err.message }}</a>
+          </li>
+        </ul>
+        <p *ngIf="authError" class="auth-error">{{ authError }}</p>
+      </div>
+
+      <form *ngIf="mode === 'login'; else registerFormTpl" [formGroup]="loginForm" (ngSubmit)="submit()" novalidate id="authForm">
+        <div class="field">
+          <label for="mobile">手机号</label>
+          <div class="input-wrap" [class.has-error]="shouldShowError('mobile')">
+            <svg class="input-icon" aria-hidden="true"><use href="#lk-icon-mobile"></use></svg>
+            <input
+              id="mobile"
+              formControlName="mobile"
+              type="tel"
+              inputmode="numeric"
+              maxlength="11"
+              autocomplete="tel"
+              placeholder="请输入 11 位手机号"
+              aria-describedby="mobile-error"
+              [attr.aria-invalid]="shouldShowError('mobile')"
+            >
+          </div>
+          <p class="field-error" id="mobile-error" *ngIf="shouldShowError('mobile')" role="alert">{{ fieldError('mobile', '手机号') }}</p>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="password">密码</label>
+            <button class="text-button" type="button" (click)="forgotPassword()">忘记密码？</button>
+          </div>
+          <div class="input-wrap" [class.has-error]="shouldShowError('password')">
+            <svg class="input-icon" aria-hidden="true"><use href="#lk-icon-lock"></use></svg>
+            <input
+              id="password"
+              formControlName="password"
+              [type]="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              placeholder="请输入密码"
+              aria-describedby="password-error"
+              [attr.aria-invalid]="shouldShowError('password')"
+            >
+            <button
+              class="toggle-password"
+              type="button"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword ? '隐藏密码' : '显示密码'"
+              [attr.aria-pressed]="showPassword"
+            >
+              <svg aria-hidden="true"><use [attr.href]="showPassword ? '#lk-icon-eye-off' : '#lk-icon-eye'"></use></svg>
+            </button>
+          </div>
+          <p class="field-error" id="password-error" *ngIf="shouldShowError('password')" role="alert">{{ fieldError('password', '密码') }}</p>
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" formControlName="remember">
+          <span>在此设备上保持登录</span>
+        </label>
+
+        <button class="submit-button" type="submit" [disabled]="submitting">
+          <span class="spinner" *ngIf="submitting" aria-hidden="true"></span>
+          <svg aria-hidden="true" *ngIf="!submitting"><use href="#lk-icon-arrow"></use></svg>
+          <span>{{ submitting ? '正在验证…' : '登录' }}</span>
+        </button>
+      </form>
+
+      <ng-template #registerFormTpl>
+        <form [formGroup]="registerForm" (ngSubmit)="submit()" novalidate id="authForm">
+          <div class="field">
+            <label for="reg-mobile">手机号</label>
+            <div class="input-wrap" [class.has-error]="shouldShowError('mobile')">
+              <svg class="input-icon" aria-hidden="true"><use href="#lk-icon-mobile"></use></svg>
+              <input
+                id="reg-mobile"
+                formControlName="mobile"
+                type="tel"
+                inputmode="numeric"
+                maxlength="11"
+                autocomplete="tel"
+                placeholder="请输入 11 位手机号"
+                aria-describedby="reg-mobile-error"
+                [attr.aria-invalid]="shouldShowError('mobile')"
+              >
+            </div>
+            <p class="field-error" id="reg-mobile-error" *ngIf="shouldShowError('mobile')" role="alert">{{ fieldError('mobile', '手机号') }}</p>
+          </div>
+
+          <div class="field">
+            <label for="reg-nickname">昵称</label>
+            <div class="input-wrap" [class.has-error]="shouldShowError('nickname')">
+              <svg class="input-icon" aria-hidden="true"><use href="#lk-icon-user"></use></svg>
+              <input
+                id="reg-nickname"
+                formControlName="nickname"
+                type="text"
+                autocomplete="nickname"
+                maxlength="32"
+                placeholder="请输入昵称"
+                aria-describedby="reg-nickname-error"
+                [attr.aria-invalid]="shouldShowError('nickname')"
+              >
+            </div>
+            <p class="field-error" id="reg-nickname-error" *ngIf="shouldShowError('nickname')" role="alert">{{ fieldError('nickname', '昵称') }}</p>
+          </div>
+
+          <div class="field">
+            <label for="reg-password">密码</label>
+            <div class="input-wrap" [class.has-error]="shouldShowError('password')">
+              <svg class="input-icon" aria-hidden="true"><use href="#lk-icon-lock"></use></svg>
+              <input
+                id="reg-password"
+                formControlName="password"
+                [type]="showPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="至少 6 位密码"
+                aria-describedby="reg-password-error"
+                [attr.aria-invalid]="shouldShowError('password')"
+              >
+              <button
+                class="toggle-password"
+                type="button"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword ? '隐藏密码' : '显示密码'"
+                [attr.aria-pressed]="showPassword"
+              >
+                <svg aria-hidden="true"><use [attr.href]="showPassword ? '#lk-icon-eye-off' : '#lk-icon-eye'"></use></svg>
+              </button>
+            </div>
+            <p class="field-error" id="reg-password-error" *ngIf="shouldShowError('password')" role="alert">{{ fieldError('password', '密码') }}</p>
+          </div>
+
+          <div class="field">
+            <label for="reg-password-repeat">确认密码</label>
+            <div class="input-wrap" [class.has-error]="shouldShowError('passwordRepeat')">
+              <svg class="input-icon" aria-hidden="true"><use href="#lk-icon-lock"></use></svg>
+              <input
+                id="reg-password-repeat"
+                formControlName="passwordRepeat"
+                [type]="showPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="请再次输入密码"
+                aria-describedby="reg-password-repeat-error"
+                [attr.aria-invalid]="shouldShowError('passwordRepeat')"
+              >
+            </div>
+            <p class="field-error" id="reg-password-repeat-error" *ngIf="shouldShowError('passwordRepeat')" role="alert">{{ fieldError('passwordRepeat', '确认密码') }}</p>
+          </div>
+
+          <button class="submit-button" type="submit" [disabled]="submitting">
+            <span class="spinner" *ngIf="submitting" aria-hidden="true"></span>
+            <svg aria-hidden="true" *ngIf="!submitting"><use href="#lk-icon-arrow"></use></svg>
+            <span>{{ submitting ? '正在创建…' : '创建账号' }}</span>
+          </button>
+        </form>
+      </ng-template>
+
+      <div class="auth-switch">
+        <span>{{ mode === 'login' ? '还没有账号？' : '已有账号？' }}</span>
+        <button type="button" (click)="setMode(mode === 'login' ? 'register' : 'login')">
+          {{ mode === 'login' ? '立即注册' : '返回登录' }}
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <div class="login-toast" *ngIf="ui.toast$ | async as toast" role="status" aria-live="polite">
+    <svg aria-hidden="true"><use href="#lk-icon-check"></use></svg>
+    <span>{{ toast }}</span>
+  </div>
+</div>

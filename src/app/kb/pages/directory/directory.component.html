@@ -1,0 +1,127 @@
+<section class="page-view">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">知识门户与目录</div>
+      <h1>知识目录</h1>
+      <p class="page-description">按业务体系逐级浏览，目录层级、可见范围和节点信息均由权限与元数据共同驱动。</p>
+    </div>
+    <button class="button button-secondary" type="button" (click)="ui.showToast('目录结构变更功能将在后续阶段开放')">
+      <svg aria-hidden="true"><use href="#kb-icon-layers"></use></svg>
+      目录管理
+    </button>
+  </div>
+
+  <div class="directory-shell">
+    <aside class="tree-panel surface" aria-label="知识目录树">
+      <div class="tree-search">
+        <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
+        <label class="sr-only" for="treeFilter">筛选目录</label>
+        <input id="treeFilter" type="search" placeholder="筛选目录…" [(ngModel)]="filterText">
+      </div>
+      <div class="tree-label"><span>全部目录</span><span>12,684</span></div>
+
+      <nav class="tree" aria-label="多级知识目录">
+        <div class="tree-row" *ngFor="let v of visibleNodes" [style.padding-left.px]="v.depth * 15">
+          <button
+            class="tree-toggle"
+            type="button"
+            *ngIf="hasChildren(v.node) && !filterText; else leafToggle"
+            [class.is-open]="v.node.expanded"
+            [attr.aria-expanded]="!!v.node.expanded"
+            [attr.aria-label]="(v.node.expanded ? '收起' : '展开') + v.node.title"
+            (click)="toggleExpand(v.node)"
+          >
+            <svg aria-hidden="true"><use href="#kb-icon-chevron-right"></use></svg>
+          </button>
+          <ng-template #leafToggle><span class="tree-toggle is-leaf" aria-hidden="true"></span></ng-template>
+          <button
+            class="tree-node"
+            type="button"
+            [class.is-active]="v.node.id === selectedId"
+            (click)="selectNode(v.node)"
+          >
+            <svg aria-hidden="true"><use href="#kb-icon-folder"></use></svg>
+            <span>{{ v.node.title }}</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <section class="directory-main" aria-label="目录知识列表">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <button type="button" (click)="ui.showToast('已返回首页')">首页</button>
+        <svg aria-hidden="true"><use href="#kb-icon-chevron-right"></use></svg>
+        <span>{{ selectedNode.crumb.split(' / ').slice(1).join(' / ') }}</span>
+      </nav>
+
+      <div class="directory-title-row">
+        <div>
+          <h1>{{ selectedNode.id === 'root' ? '全部知识' : selectedNode.title }}</h1>
+          <p>平台已按当前用户的组织、角色与密级自动过滤可见内容。</p>
+          <div class="directory-stats">
+            <span><strong>{{ selectedNode.count }}</strong> 条知识</span>
+            <span>责任部门：<strong>集团知识管理部</strong></span>
+            <span>最近更新：<strong>今天 15:42</strong></span>
+          </div>
+        </div>
+        <button class="button button-primary" type="button" (click)="searchInDirectory()">
+          <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
+          在本目录检索
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-group grant-filter-chips" aria-label="知识类型筛选">
+          <button
+            class="filter-chip"
+            type="button"
+            *ngFor="let kind of filters"
+            [class.is-active]="kind === activeKind"
+            (click)="setFilter(kind)"
+          >{{ kind }}</button>
+        </div>
+        <div class="toolbar-actions">
+          <label class="sr-only" for="directorySort">排序方式</label>
+          <select class="select-control" id="directorySort" [(ngModel)]="sortBy">
+            <option>最近更新</option>
+            <option>发布时间</option>
+          </select>
+          <button class="button button-secondary" type="button" (click)="ui.showToast('筛选面板已准备，当前为原型演示')">
+            <svg aria-hidden="true"><use href="#kb-icon-filter"></use></svg>
+            更多筛选
+          </button>
+        </div>
+      </div>
+
+      <div class="result-list">
+        <article class="knowledge-row" *ngFor="let item of filteredItems">
+          <span class="file-icon"><svg aria-hidden="true"><use [attr.href]="'#kb-icon-' + item.icon"></use></svg></span>
+          <div class="knowledge-row-copy">
+            <button class="knowledge-row-title" type="button" (click)="openPreview(item.title)">{{ item.title }}</button>
+            <p>{{ item.desc }}</p>
+            <div class="meta-line">
+              <span><svg aria-hidden="true"><use href="#kb-icon-building"></use></svg>{{ item.dept }}</span>
+              <span><svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg>{{ item.time }}</span>
+              <span class="tag" [ngClass]="item.statusCls">{{ item.status }}</span>
+              <span class="tag">{{ item.clearance }}</span>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button
+              class="row-action"
+              type="button"
+              aria-label="收藏"
+              [class.favorite-active]="isFavorite(item.id)"
+              (click)="toggleFavorite(item.id)"
+            >
+              <svg aria-hidden="true"><use href="#kb-icon-bookmark"></use></svg>
+            </button>
+            <button class="row-action" type="button" aria-label="预览" (click)="openPreview(item.title)">
+              <svg aria-hidden="true"><use href="#kb-icon-eye"></use></svg>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</section>

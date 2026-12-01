@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+/* 避免 router-outlet（inline）与宿主之间形成文本行基线空白 */
+:host-context(app-root) {
+  display: block;
+}

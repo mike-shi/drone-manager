@@ -1,0 +1,120 @@
+<section class="page-view">
+  <div class="preview-header">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <button type="button" (click)="ui.showToast('已返回首页')">首页</button>
+      <svg aria-hidden="true"><use href="#kb-icon-chevron-right"></use></svg>
+      <button type="button" (click)="goDirectory()">知识目录</button>
+      <svg aria-hidden="true"><use href="#kb-icon-chevron-right"></use></svg>
+      <button type="button" (click)="goDirectory()">制度规范</button>
+      <svg aria-hidden="true"><use href="#kb-icon-chevron-right"></use></svg>
+      <span>{{ title }}</span>
+    </nav>
+    <div class="preview-title-row">
+      <div>
+        <div class="preview-tags">
+          <span class="tag tag-primary">制度</span>
+          <span class="tag tag-success">现行有效</span>
+          <span class="tag">内部</span>
+          <span class="tag">V3.2</span>
+        </div>
+        <h1>{{ title }}</h1>
+      </div>
+      <div class="preview-actions">
+        <button class="button button-secondary" type="button" (click)="toggleFavorite()" [class.favorite-active]="favorited">
+          <svg aria-hidden="true"><use href="#kb-icon-bookmark"></use></svg>
+          <span>{{ favorited ? '已收藏' : '收藏' }}</span>
+        </button>
+        <button class="button button-secondary" type="button" (click)="download()">
+          <svg aria-hidden="true"><use href="#kb-icon-download"></use></svg>
+          <span>下载</span>
+        </button>
+        <button class="button button-primary" type="button" (click)="share()">
+          <svg aria-hidden="true"><use href="#kb-icon-message"></use></svg>
+          <span>分享</span>
+        </button>
+      </div>
+    </div>
+    <div class="meta-line">
+      <span><svg aria-hidden="true"><use href="#kb-icon-building"></use></svg>财务共享中心</span>
+      <span><svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg>2026-09-20 发布</span>
+      <span><svg aria-hidden="true"><use href="#kb-icon-eye"></use></svg>3,426 次浏览</span>
+      <span><svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>来源可信，支持权限追溯</span>
+    </div>
+  </div>
+
+  <div class="preview-grid">
+    <article class="article-panel surface">
+      <div class="article-kicker" *ngIf="isTravelPolicy(); else genericArticle">
+        <span>制度编号：<strong>CW-ZD-2026-014</strong></span>
+        <span>生效日期：<strong>2026 年 10 月 1 日</strong></span>
+      </div>
+      <ng-template #genericArticle>
+        <div class="article-kicker"><span>来源：<strong>集团知识库</strong></span><span>版本：<strong>V1.0</strong></span></div>
+      </ng-template>
+
+      <div class="article-content" *ngIf="isTravelPolicy(); else genericContent">
+        <h2>第一章　总则</h2>
+        <p><strong>第一条</strong>　为规范集团差旅费用管理，控制差旅成本，保障公务活动有序开展，根据国家有关财经制度及集团财务管理要求，制定本办法。</p>
+        <p><strong>第二条</strong>　本办法适用于集团总部、所属各单位及全体员工因公务发生的国内差旅活动。</p>
+
+        <h2>第二章　费用标准</h2>
+        <p><strong>第三条</strong>　员工因公务发生的城市间交通费、住宿费和伙食补助费，按照<mark>差旅费报销标准</mark>据实报销。住宿费实行分地区限额管理，超出标准部分由个人承担。</p>
+        <div class="article-callout"><strong>检索命中</strong><br>"差旅费报销标准"出现在本办法第三章费用标准条款中，当前版本为该条款的最新有效版本。</div>
+
+        <h3>第六条　住宿费标准</h3>
+        <p>一线城市住宿费限额为每人每天不超过 650 元；省会城市及计划单列市不超过 550 元；其他城市不超过 450 元。实际住宿费低于限额的，按实际发生金额报销。</p>
+
+        <h3>第七条　伙食补助标准</h3>
+        <p>出差期间伙食补助费按每人每天 100 元包干使用，出差首日和末日按半天计算。由接待单位统一安排用餐的，不再重复发放伙食补助。</p>
+
+        <h2>第三章　报销与审批</h2>
+        <p><strong>第十二条</strong>　员工应在差旅结束后的 15 个工作日内提交报销申请，并上传合规票据、审批单及必要的行程说明。</p>
+        <p><strong>第十三条</strong>　确因公务需要改变原定行程的，应补充说明并经原审批人确认。因个人原因产生的额外费用，不予报销。</p>
+
+        <h2>第四章　附则</h2>
+        <p><strong>第十八条</strong>　本办法由集团财务共享中心负责解释，自 2026 年 10 月 1 日起施行，原《集团差旅费用管理办法（2023 版）》同时废止。</p>
+
+        <div class="article-footer">发布单位：集团财务共享中心　|　最后复审：2026 年 9 月 18 日　|　下次复审：2027 年 9 月</div>
+      </div>
+      <ng-template #genericContent>
+        <div class="article-content">
+          <h2>文档说明</h2>
+          <p>《{{ title }}》已纳入集团知识库统一管理，全文按组织、角色与密级实施权限控制。在线预览内容依据当前用户权限实时过滤。</p>
+          <h2>使用须知</h2>
+          <p>知识内容仅供参考，具体执行以正式发布版本为准。引用的条款与数据支持追溯至来源系统与责任人，变更历史完整留痕。</p>
+          <p>如需下载原件或引用片段，请通过分享功能获取授权链接，或在权限中心提交申请。</p>
+          <div class="article-footer">来源：集团知识库　|　密级：内部　|　访问记录已纳入审计</div>
+        </div>
+      </ng-template>
+    </article>
+
+    <aside class="preview-side" aria-label="知识辅助信息">
+      <section class="side-card surface">
+        <h2>知识信息</h2>
+        <dl class="meta-list">
+          <div *ngFor="let m of meta"><dt>{{ m.label }}</dt><dd><span class="tag" *ngIf="m.tag">{{ m.value }}</span><span *ngIf="!m.tag">{{ m.value }}</span></dd></div>
+        </dl>
+      </section>
+
+      <section class="side-card surface permission-card">
+        <header><svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>您有权查看此知识</header>
+        <p>授权依据：集团知识管理员角色 · 集团总部组织范围 · 内部密级。访问记录已纳入审计。</p>
+      </section>
+
+      <section class="side-card surface">
+        <h2>相关知识</h2>
+        <div class="related-list">
+          <button class="related-item" type="button" *ngFor="let r of related" (click)="openRelated(r)">
+            <svg aria-hidden="true"><use href="#kb-icon-file"></use></svg>
+            <span>{{ r }}</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="security-note">
+        <svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>
+        <div><strong>版本与来源可追溯</strong>支持查看历史版本、发布记录和变更说明。</div>
+      </div>
+    </aside>
+  </div>
+</section>

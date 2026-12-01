@@ -1,0 +1,93 @@
+<section class="page-view">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">统一身份底座</div>
+      <h1>身份与组织</h1>
+      <p class="page-description">集团域账号统一登录，多级组织、岗位和虚拟团队随目录服务自动同步。</p>
+    </div>
+    <button class="button button-secondary" type="button" (click)="sync()">
+      <svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>
+      立即同步
+    </button>
+  </div>
+
+  <div class="stats-strip">
+    <article class="metric-card" *ngFor="let m of metrics">
+      <span>{{ m.label }}</span><strong>{{ m.value }}</strong><small>{{ m.note }}</small>
+    </article>
+  </div>
+
+  <div class="org-layout">
+    <section class="surface org-tree-card" aria-labelledby="orgTreeTitle">
+      <div class="panel-head">
+        <h2 id="orgTreeTitle">组织架构</h2>
+        <span class="tag tag-success">已同步</span>
+      </div>
+      <div class="tree-search">
+        <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
+        <label class="sr-only" for="orgSearch">搜索组织</label>
+        <input id="orgSearch" type="search" placeholder="搜索组织或成员…" [(ngModel)]="searchText">
+      </div>
+      <nav class="org-tree" aria-label="组织树">
+        <button
+          class="org-node"
+          type="button"
+          *ngFor="let node of filteredNodes"
+          [ngClass]="'level-' + node.level"
+          [class.is-active]="node.title === selectedTitle"
+          (click)="selectNode(node)"
+        >
+          <svg aria-hidden="true"><use [attr.href]="'#kb-icon-' + node.icon"></use></svg>
+          <span>{{ node.title }}</span>
+          <small>{{ node.count }}</small>
+        </button>
+      </nav>
+    </section>
+
+    <div class="org-detail">
+      <section class="surface org-profile">
+        <div class="org-title-wrap">
+          <span class="org-avatar"><svg aria-hidden="true"><use [attr.href]="'#kb-icon-' + activeNode.icon"></use></svg></span>
+          <div>
+            <h2>{{ activeNode.title }}</h2>
+            <p>组织编码：{{ activeNode.code }}　·　负责人：{{ activeNode.leader }}　·　上级组织：{{ activeNode.parent }}</p>
+          </div>
+        </div>
+        <button class="button button-secondary" type="button" (click)="editOrg()">
+          <svg aria-hidden="true"><use href="#kb-icon-file"></use></svg>
+          编辑组织
+        </button>
+      </section>
+
+      <section class="surface member-panel" aria-labelledby="memberTitle">
+        <div class="table-toolbar">
+          <h2 id="memberTitle">成员与角色</h2>
+          <button class="button button-secondary" type="button" (click)="importMember()">成员导入</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">当前组织成员、岗位、角色和账号同步状态</caption>
+            <thead>
+              <tr>
+                <th scope="col">成员</th>
+                <th scope="col">部门</th>
+                <th scope="col">岗位</th>
+                <th scope="col">平台角色</th>
+                <th scope="col">状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of members">
+                <td><span class="member-cell"><span class="mini-avatar">{{ m.avatar }}</span>{{ m.name }}</span></td>
+                <td>{{ m.dept }}</td>
+                <td>{{ m.position }}</td>
+                <td>{{ m.role }}</td>
+                <td><span class="tag" [ngClass]="m.statusCls">{{ m.status }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
