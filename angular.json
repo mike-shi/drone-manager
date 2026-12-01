@@ -57,7 +57,9 @@
             "styles": [
               "src/theme.less",
               "node_modules/cesium/Build/Cesium/Widgets/widgets.css",
-              "src/styles.scss"
+              "src/styles.scss",
+              "src/kb-theme.scss",
+              "src/login-theme.scss"
             ],
             "scripts": [
               {
@@ -94,6 +96,9 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "browserTarget": "high-lower:build:production"

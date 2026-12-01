@@ -1,0 +1,342 @@
+<section class="page-view">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">分级权限管控</div>
+      <h1>权限分配</h1>
+      <p class="page-description">按知识空间配置授权，组织、个人、角色与内容密级四维取交集，下级权限只能收紧。</p>
+    </div>
+    <div class="permission-heading-actions">
+      <button class="button button-secondary" type="button" (click)="simulate()">
+        <svg aria-hidden="true"><use href="#kb-icon-adjust"></use></svg>权限模拟器
+      </button>
+      <button class="button button-primary" type="button" (click)="openGrantDrawer()">
+        <svg aria-hidden="true"><use href="#kb-icon-plus"></use></svg>新增授权
+      </button>
+    </div>
+  </div>
+
+  <div class="stats-strip permission-stats">
+    <article class="metric-card"><span>已配置知识空间</span><strong>24</strong><small>本月新增 3 个</small></article>
+    <article class="metric-card"><span>有效授权对象</span><strong>186</strong><small>含 12 个应用身份</small></article>
+    <article class="metric-card"><span>7 天内到期</span><strong>12</strong><small>已发送续期提醒</small></article>
+    <article class="metric-card"><span>待审批</span><strong>3</strong><small>最长等待 4 小时</small></article>
+  </div>
+
+  <div class="permission-tabs" role="tablist" aria-label="权限中心视图">
+    <button
+      class="permission-tab" type="button" role="tab"
+      *ngFor="let tab of tabs"
+      [class.is-active]="activeTab === tab.key"
+      [attr.aria-selected]="activeTab === tab.key"
+      (click)="switchTab(tab.key)"
+    >
+      <svg aria-hidden="true"><use [attr.href]="'#kb-icon-' + tab.icon"></use></svg>{{ tab.label }}
+    </button>
+  </div>
+
+  <!-- 权限分配 -->
+  <div *ngIf="activeTab === 'allocation'" role="tabpanel">
+    <div class="permission-allocation-layout">
+      <aside class="surface permission-scope-browser" aria-label="授权范围">
+        <div class="permission-panel-head">
+          <div><span class="panel-kicker">授权范围</span><h2>知识空间</h2></div>
+          <button class="row-action" type="button" (click)="simulate()" aria-label="打开权限模拟器">
+            <svg aria-hidden="true"><use href="#kb-icon-adjust"></use></svg>
+          </button>
+        </div>
+        <div class="tree-search permission-scope-search">
+          <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
+          <label class="sr-only" for="permissionScopeFilter">搜索知识空间</label>
+          <input id="permissionScopeFilter" [(ngModel)]="scopeSearch" type="search" placeholder="搜索知识空间…">
+        </div>
+        <nav class="permission-scope-list" aria-label="知识空间列表">
+          <button
+            class="permission-scope-item" type="button"
+            *ngFor="let scope of visibleScopes"
+            [class.scope-child]="scope.child"
+            [class.is-active]="activeScope.code === scope.code"
+            [attr.aria-current]="activeScope.code === scope.code ? 'true' : null"
+            (click)="selectScope(scope)"
+          >
+            <span class="scope-glyph"><svg aria-hidden="true"><use [attr.href]="'#kb-icon-' + scope.icon"></use></svg></span>
+            <span class="scope-copy"><strong>{{ scope.title }}</strong><small>{{ scope.code }} · {{ scope.count }} 条</small></span>
+          </button>
+        </nav>
+        <div class="scope-browser-footer">
+          <svg aria-hidden="true"><use href="#kb-icon-lock"></use></svg>
+          <div><strong>当前最高密级：内部</strong><span>授权不得突破空间密级上限</span></div>
+        </div>
+      </aside>
+
+      <section class="surface grant-list-panel" aria-label="授权列表">
+        <div class="grant-scope-header">
+          <div>
+            <div class="breadcrumb"><span>知识空间</span><svg aria-hidden="true"><use href="#kb-icon-chevron-right"></use></svg><span>{{ activeScope.title }}</span></div>
+            <h2>{{ activeScope.title }}</h2>
+            <p>{{ activeScope.code }} · {{ activeScope.count }} 条知识 · 责任部门：安全监督部</p>
+            <div class="preview-tags">
+              <span class="tag tag-success">权限已生效</span><span class="tag">内部密级</span><span class="tag">继承集团策略</span>
+            </div>
+          </div>
+          <button class="button button-secondary" type="button" (click)="ui.showToast('范围设置将在后续批次开放')">
+            <svg aria-hidden="true"><use href="#kb-icon-edit"></use></svg>范围设置
+          </button>
+        </div>
+
+        <div class="grant-effective-note">
+          <svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>
+          <div><strong>检索即鉴权</strong><span>下方授权对象进入本空间时，系统将实时叠加组织、角色与密级约束。</span></div>
+        </div>
+
+        <div class="grant-toolbar">
+          <div class="grant-filter-chips" role="group" aria-label="按授权对象类型筛选">
+            <button class="filter-chip" type="button" *ngFor="let filter of grantFilters"
+              [class.is-active]="activeGrantFilter === filter.value" (click)="setGrantFilter(filter.value)">
+              {{ filter.label }}
+            </button>
+          </div>
+          <div class="grant-toolbar-actions">
+            <label class="compact-search" for="grantSearch">
+              <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
+              <input id="grantSearch" [(ngModel)]="grantSearch" type="search" placeholder="筛选对象…">
+            </label>
+            <button class="icon-button" type="button" (click)="refreshGrants()" aria-label="刷新授权列表">
+              <svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap permission-grant-table-wrap">
+          <table class="permission-grant-table">
+            <caption class="sr-only">当前知识空间授权对象、权限动作、密级上限、继承策略和有效期</caption>
+            <thead>
+              <tr>
+                <th scope="col">授权对象</th><th scope="col">类型</th><th scope="col">权限动作</th>
+                <th scope="col">密级上限</th><th scope="col">继承策略</th><th scope="col">有效期</th>
+                <th scope="col">状态</th><th scope="col"><span class="sr-only">操作</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of visibleGrants">
+                <td>
+                  <div class="object-cell">
+                    <span class="object-avatar" [ngClass]="item.avatarCls">
+                      <svg *ngIf="item.icon" aria-hidden="true"><use [attr.href]="'#kb-icon-' + item.icon"></use></svg>
+                      <span *ngIf="!item.icon">{{ item.name.charAt(0) }}</span>
+                    </span>
+                    <div><strong>{{ item.name }}</strong><small>{{ item.sub }}</small></div>
+                  </div>
+                </td>
+                <td><span class="tag">{{ item.typeLabel }}</span></td>
+                <td>
+                  <div class="permission-token-list">
+                    <span class="permission-token" *ngFor="let action of item.actions">{{ action }}</span>
+                  </div>
+                </td>
+                <td><span class="tag" [ngClass]="item.clearanceCls">{{ item.clearance }}</span></td>
+                <td><span class="inherit-label"><svg *ngIf="item.inherit === '含下级'" aria-hidden="true"><use href="#kb-icon-layers"></use></svg>{{ item.inherit }}</span></td>
+                <td><span [class.expiry-warning]="item.expiryWarn">{{ item.expiry }}</span></td>
+                <td><span class="tag" [ngClass]="item.statusCls">{{ item.status }}</span></td>
+                <td>
+                  <div class="grant-row-actions">
+                    <button class="row-action" type="button" [attr.aria-label]="'编辑' + item.name + '授权'" (click)="editGrant(item)"><svg aria-hidden="true"><use href="#kb-icon-edit"></use></svg></button>
+                    <button class="row-action" type="button" [attr.aria-label]="'收回' + item.name + '授权'" (click)="revokeGrant(item)"><svg aria-hidden="true"><use href="#kb-icon-more"></use></svg></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="permission-table-footer">
+          <span>共 <strong>{{ visibleGrants.length }}</strong> 个授权对象</span>
+          <span><svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>最近更新：今天 15:42</span>
+        </div>
+      </section>
+
+      <aside class="surface permission-policy-panel" aria-label="授权边界">
+        <div class="permission-panel-head">
+          <div><span class="panel-kicker">实时校验</span><h2>授权边界</h2></div>
+          <span class="tag tag-success">通过</span>
+        </div>
+        <div class="policy-check-list">
+          <div class="policy-check-item"><span class="check-mark"><svg aria-hidden="true"><use href="#kb-icon-check"></use></svg></span><div><strong>上级范围已继承</strong><span>集团知识资产 → 安全生产知识空间</span></div></div>
+          <div class="policy-check-item"><span class="check-mark"><svg aria-hidden="true"><use href="#kb-icon-check"></use></svg></span><div><strong>无越权扩大</strong><span>所有授权均未突破上级密级</span></div></div>
+          <div class="policy-check-item"><span class="check-mark"><svg aria-hidden="true"><use href="#kb-icon-check"></use></svg></span><div><strong>默认拒绝生效</strong><span>未授权成员不可检索或预览</span></div></div>
+          <div class="policy-check-item attention"><span class="check-mark"><svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg></span><div><strong>12 项授权即将到期</strong><span>到期后自动收回，不保留隐性权限</span></div></div>
+        </div>
+        <div class="inheritance-path">
+          <span class="panel-kicker">继承路径</span>
+          <div class="inheritance-node"><span>01</span><div><strong>集团知识资产</strong><small>组织范围 · 内部</small></div><span class="tag">基础</span></div>
+          <div class="inheritance-line" aria-hidden="true"></div>
+          <div class="inheritance-node is-current"><span>02</span><div><strong>安全生产知识空间</strong><small>含下级 · 内部</small></div><span class="tag tag-success">当前</span></div>
+        </div>
+        <button class="button button-secondary permission-policy-action" type="button" (click)="switchTab('rules')">
+          查看完整继承规则 <svg aria-hidden="true"><use href="#kb-icon-arrow-right"></use></svg>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 继承与规则 -->
+  <div *ngIf="activeTab === 'rules'" role="tabpanel" class="permission-rules-layout">
+    <div>
+      <div class="section-head">
+        <div class="section-title-wrap"><h2>四维叠加授权模型</h2><p>四个维度同时约束，最终可见范围取交集</p></div>
+      </div>
+      <div class="dimension-grid">
+        <article class="dimension-card" *ngFor="let dim of ruleDimensions">
+          <header><span class="dimension-icon"><svg aria-hidden="true"><use [attr.href]="'#kb-icon-' + dim.icon"></use></svg></span>{{ dim.title }}</header>
+          <p>{{ dim.desc }}</p>
+        </article>
+      </div>
+      <section class="surface inheritance-demo" aria-label="继承示例">
+        <div class="table-toolbar">
+          <div><span class="panel-kicker">继承示例</span><h2>上级授权在下级如何收紧</h2></div>
+          <span class="tag tag-success"><svg width="13" height="13" aria-hidden="true"><use href="#kb-icon-check"></use></svg>规则校验通过</span>
+        </div>
+        <div class="inheritance-demo-grid">
+          <div class="inheritance-demo-node"><span class="step-index">上级</span><strong>集团知识资产</strong><small>查看 · 检索 · 预览 · 下载</small><span class="tag">内部</span></div>
+          <div class="inheritance-demo-arrow"><svg aria-hidden="true"><use href="#kb-icon-arrow-right"></use></svg><span>继承</span></div>
+          <div class="inheritance-demo-node is-current"><span class="step-index">当前</span><strong>安全生产知识空间</strong><small>查看 · 检索 · 预览</small><span class="tag tag-success">已收紧下载</span></div>
+          <div class="inheritance-demo-arrow is-blocked"><svg aria-hidden="true"><use href="#kb-icon-arrow-right"></use></svg><span>禁止</span></div>
+          <div class="inheritance-demo-node is-disabled"><span class="step-index">下级</span><strong>恢复上级下载</strong><small>超出上级授权范围</small><span class="tag tag-warning">被平台拦截</span></div>
+        </div>
+      </section>
+    </div>
+    <aside class="permission-rules" aria-label="权限铁律">
+      <h2><svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>权限铁律</h2>
+      <ol class="rule-list"><li *ngFor="let rule of permissionRules">{{ rule }}</li></ol>
+    </aside>
+  </div>
+
+  <!-- 角色矩阵 -->
+  <section class="surface matrix-panel" *ngIf="activeTab === 'matrix'" role="tabpanel" aria-label="角色能力矩阵">
+    <div class="table-toolbar">
+      <div><span class="panel-kicker">角色只决定操作能力</span><h2>角色能力矩阵</h2></div>
+      <span class="matrix-role"><svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>当前角色：集团知识管理员</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">不同角色在浏览、检索、上传、审核和权限管理上的能力矩阵</caption>
+        <thead><tr><th scope="col">能力</th><th scope="col" *ngFor="let role of matrixRoles">{{ role }}</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let row of matrixRows">
+            <td>{{ row.ability }}</td>
+            <td *ngFor="let state of row.states">
+              <span class="permission-state" [ngClass]="state.cls">
+                <svg *ngIf="state.icon" aria-hidden="true"><use [attr.href]="'#kb-icon-' + state.icon"></use></svg>{{ state.text }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 审批与审计 -->
+  <div *ngIf="activeTab === 'approval'" role="tabpanel">
+    <div class="permission-approval-grid">
+      <section class="surface approval-list-card" aria-label="待办审批">
+        <div class="table-toolbar">
+          <div><span class="panel-kicker">需要审批的敏感授权</span><h2>待办审批</h2></div>
+          <span class="tag tag-warning">3 项待处理</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">待处理的权限分配审批</caption>
+            <thead><tr><th scope="col">申请人</th><th scope="col">授权对象</th><th scope="col">申请内容</th><th scope="col">触发规则</th><th scope="col">提交时间</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let item of approvalItems">
+                <td>{{ item.applicant }}</td><td>{{ item.object }}</td><td>{{ item.content }}</td>
+                <td><span class="tag tag-warning">{{ item.rule }}</span></td><td>{{ item.time }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <aside class="surface audit-summary-card" aria-label="审计概览">
+        <div class="permission-panel-head">
+          <div><span class="panel-kicker">近 24 小时</span><h2>审计概览</h2></div>
+          <svg class="audit-summary-icon" aria-hidden="true"><use href="#kb-icon-history"></use></svg>
+        </div>
+        <div class="audit-stat"><span>授权变更</span><strong>28</strong></div>
+        <div class="audit-stat"><span>权限申请</span><strong>9</strong></div>
+        <div class="audit-stat"><span>越权尝试</span><strong>0</strong><span class="tag tag-success">正常</span></div>
+        <div class="audit-stat"><span>到期回收</span><strong>4</strong></div>
+        <button class="button button-secondary" type="button" (click)="viewAudit()">
+          查看完整审计日志 <svg aria-hidden="true"><use href="#kb-icon-arrow-right"></use></svg>
+        </button>
+      </aside>
+    </div>
+    <section class="surface permission-log-card" aria-label="最近授权记录">
+      <div class="table-toolbar">
+        <div><span class="panel-kicker">不可篡改的操作留痕</span><h2>最近授权记录</h2></div>
+        <button class="button button-secondary" type="button" (click)="exportAudit()">
+          <svg aria-hidden="true"><use href="#kb-icon-download"></use></svg>导出记录
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">最近授权操作及结果</caption>
+          <thead><tr><th scope="col">时间</th><th scope="col">操作人</th><th scope="col">操作类型</th><th scope="col">授权对象</th><th scope="col">变更摘要</th><th scope="col">结果</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let log of auditLogs">
+              <td>{{ log.time }}</td><td>{{ log.operator }}</td><td>{{ log.type }}</td><td>{{ log.object }}</td><td>{{ log.summary }}</td>
+              <td><span class="tag tag-success">{{ log.result }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- 新增授权抽屉 -->
+<div class="drawer grant-drawer" [class.is-open]="grantDrawerOpen" [attr.aria-hidden]="!grantDrawerOpen">
+  <button class="drawer-scrim" type="button" (click)="closeGrantDrawer()" aria-label="关闭新增授权"></button>
+  <aside class="drawer-panel grant-drawer-panel" role="dialog" aria-modal="true" aria-label="新增知识空间授权">
+    <div class="drawer-head grant-drawer-head">
+      <div>
+        <div class="topbar-kicker">Permission allocation</div>
+        <h2>新增知识空间授权</h2>
+        <p>{{ activeScope.title }} · 默认拒绝，按最小权限授权</p>
+      </div>
+      <button class="icon-button" type="button" (click)="closeGrantDrawer()" aria-label="关闭">
+        <svg aria-hidden="true"><use href="#kb-icon-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="grant-drawer-body">
+      <div class="grant-section-heading">
+        <span class="step-badge">01</span>
+        <div><h3>选择授权对象</h3><p>可按组织、角色、个人、虚拟团队或应用身份授权。</p></div>
+      </div>
+      <div class="object-type-tabs" role="group" aria-label="授权对象类型">
+        <button class="object-type-tab" type="button" *ngFor="let filter of grantFilters.slice(0, 5)"
+          [class.is-active]="objectType === filter.value" (click)="objectType = filter.value">{{ filter.label }}</button>
+      </div>
+
+      <div class="grant-section-heading" style="margin-top: 22px;">
+        <span class="step-badge">02</span>
+        <div><h3>配置权限动作与边界</h3><p>按最小必要原则选择，密级上限不得超过知识空间上限。</p></div>
+      </div>
+      <div class="permission-token-list" style="margin-bottom: 14px;">
+        <button class="filter-chip" type="button" *ngFor="let action of actionOptions"
+          [class.is-active]="grantActions.includes(action)" (click)="toggleAction(action)">{{ action }}</button>
+      </div>
+      <label class="grant-field" for="grantClearance">密级上限</label>
+      <select class="select-control" id="grantClearance" [(ngModel)]="grantClearance" name="grantClearance" style="width: 100%;">
+        <option>公开</option><option>内部</option><option>受控</option>
+      </select>
+      <label class="grant-field" for="grantExpiry" style="margin-top: 14px;">有效期</label>
+      <select class="select-control" id="grantExpiry" [(ngModel)]="grantExpiry" name="grantExpiry" style="width: 100%;">
+        <option>长期有效</option><option>2026-12-31</option><option>2027-06-30</option>
+      </select>
+    </div>
+
+    <div class="drawer-head grant-drawer-foot">
+      <button class="button button-secondary" type="button" (click)="closeGrantDrawer()">取消</button>
+      <button class="button button-primary" type="button" (click)="submitGrant()">确认提交授权</button>
+    </div>
+  </aside>
+</div>
