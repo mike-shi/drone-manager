@@ -14,6 +14,31 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
 
+## Deploy with Nginx
+
+Build the application and copy the generated files to the Nginx web root:
+
+```bash
+npm ci
+npm run build
+sudo mkdir -p /var/www/high-lower
+sudo cp -r dist/high-lower/. /var/www/high-lower/
+```
+
+Install the provided site configuration and reload Nginx:
+
+```bash
+sudo cp deploy/nginx/high-lower.conf /etc/nginx/conf.d/high-lower.conf
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+The configuration serves the Angular application and proxies `/api/` to
+`http://47.114.102.203/`. It strips the `/api` prefix, so
+`/api/user/login` is forwarded as `/user/login`, matching `proxy.conf.json`.
+Update `server_name`, `root`, or `listen` if the server uses a domain name,
+different web root, or HTTPS.
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
