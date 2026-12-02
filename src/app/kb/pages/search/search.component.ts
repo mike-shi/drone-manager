@@ -3,15 +3,17 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs';
 import { KbUiService } from '../../shared/kb-ui.service';
-import { FACETS, SEARCH_RESULTS, SearchResult } from '../../data/kb-mock.data';
+import { KbApiService, FacetDef, SearchQuery } from '../../data/kb-api.service';
+import type { SearchResult } from '../../data/kb-mock.data';
 
-interface FacetDef {
-  title: string;
-  key: string;
-  multi: boolean;
-  options: { label: string; count?: string; value: string }[];
-}
+const SORT_MAP: Record<string, SearchQuery['sort']> = {
+  '按相关度': 'relevance',
+  '按更新时间': 'updated',
+  '按权威等级': 'authority',
+};
 
 @Component({
   selector: 'app-kb-search',
@@ -24,9 +26,12 @@ export class SearchComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly api = inject(KbApiService);
 
-  readonly facets: FacetDef[] = FACETS;
-  readonly allResults = SEARCH_RESULTS;
+  facets: FacetDef[] = [];
+  results: SearchResult[] = [];
+  total = 0;
+  loading = true;
 
   keyword = '';
   sortBy = '按相关度';
@@ -36,30 +41,26 @@ export class SearchComponent implements OnInit {
 
   ngOnInit(): void {
     this.keyword = this.route.snapshot.queryParamMap.get('q') || '差旅费报销标准';
+    forkJoin({
+      facets: this.api.getFacets().pipe(catchError(() => of([] as FacetDef[]))),
+      results: this.api.search({ q: this.keyword }).pipe(
+        catchError(() => of({ items: [] as SearchResult[], total: 0, keyword: this.keyword })),
+      ),
+    }).subscribe({
+      next: ({ facets, results }) => {
+        this.facets = facets;
+        this.applyResults(results.items, results.total);
+      },
+    });
   }
 
-  get results(): SearchResult[] {
-    let list = this.allResults.filter((item) => {
-      const kindOk = !this.selected['kind'].length || this.selected['kind'].includes(item.kind);
-      const sourceOk = !this.selected['source'].length || this.selected['source'].includes(item.source);
-      const clearanceOk = !this.selected['clearance'].length || this.selected['clearance'].includes(item.clearance);
-      return kindOk && sourceOk && clearanceOk;
-    });
-
-    if (this.sortBy === '按更新时间') {
-      list = [...list].sort((a, b) => b.updated.localeCompare(a.updated));
-    } else if (this.sortBy === '按权威等级') {
-      list = [...list].sort((a, b) => a.authority.localeCompare(b.authority));
-    }
-    return list;
+  /** 后端已完成 HTML 转义与 <mark> 高亮，直接信任渲染 */
+  serverHtml(snippet: string): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(snippet);
   }
 
   get isEmpty(): boolean {
-    return /不存在|无结果|不可见/.test(this.keyword) || this.results.length === 0;
-  }
-
-  get resultCount(): number {
-    return this.isEmpty ? 0 : this.results.length === this.allResults.length ? 36 : this.results.length;
+    return !this.loading && this.results.length === 0;
   }
 
   toggleFacet(facet: FacetDef, value: string): void {
@@ -71,21 +72,15 @@ export class SearchComponent implements OnInit {
     const index = values.indexOf(value);
     if (index >= 0) values.splice(index, 1);
     else values.push(value);
+    this.runSearch();
   }
 
   isFacetChecked(facet: FacetDef, value: string): boolean {
     return facet.multi ? (this.selected[facet.key] || []).includes(value) : this.singleTime === value;
   }
 
-  highlight(snippet: string, keyword: string): SafeHtml {
-    const escaped = snippet.replace(/[&<>"]/g, (ch) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
-    }[ch] as string));
-    const safeKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const html = safeKeyword
-      ? escaped.replace(new RegExp(safeKeyword, 'g'), (match) => `<mark>${match}</mark>`)
-      : escaped;
-    return this.sanitizer.bypassSecurityTrustHtml(html);
+  onSortChange(): void {
+    this.runSearch();
   }
 
   toggleFavorite(id: string): void {
@@ -103,7 +98,7 @@ export class SearchComponent implements OnInit {
   }
 
   doSearch(): void {
-    this.ui.showToast(`已检索「${this.keyword || '全部知识'}」`);
+    this.runSearch();
   }
 
   openPreview(title: string): void {
@@ -112,5 +107,33 @@ export class SearchComponent implements OnInit {
 
   browseDirectory(): void {
     void this.router.navigate(['/kb/directory']);
+  }
+
+  private runSearch(): void {
+    this.loading = true;
+    this.api.search({
+      q: this.keyword.trim() || '差旅费报销标准',
+      kind: this.selected['kind'],
+      source: this.selected['source'],
+      clearance: this.selected['clearance'],
+      sort: SORT_MAP[this.sortBy] ?? 'relevance',
+    }).subscribe({
+      next: (res) => {
+        this.applyResults(res.items, res.total);
+        this.ui.showToast(`已检索「${res.keyword}」，找到 ${res.total} 条结果`);
+      },
+      error: (err: Error) => {
+        this.loading = false;
+        this.results = [];
+        this.total = 0;
+        this.ui.showToast(err.message);
+      },
+    });
+  }
+
+  private applyResults(items: SearchResult[], total: number): void {
+    this.results = items;
+    this.total = total;
+    this.loading = false;
   }
 }

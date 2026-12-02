@@ -86,6 +86,11 @@
           <div class="article-footer">来源：集团知识库　|　密级：内部　|　访问记录已纳入审计</div>
         </div>
       </ng-template>
+
+      <div class="article-content api-clauses" *ngIf="contentLines.length">
+        <h2>正文条款（知识库实时返回）</h2>
+        <p *ngFor="let line of contentLines">{{ line }}</p>
+      </div>
     </article>
 
     <aside class="preview-side" aria-label="知识辅助信息">

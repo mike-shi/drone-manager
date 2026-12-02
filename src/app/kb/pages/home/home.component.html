@@ -79,7 +79,7 @@
       <section class="surface latest-panel" aria-labelledby="latestTitle">
         <div class="panel-head">
           <h2 id="latestTitle">最新发布</h2>
-          <button class="text-link" type="button" (click)="ui.showToast('知识目录页将在后续批次实现')">全部</button>
+          <button class="text-link" type="button" (click)="goDirectory()">全部</button>
         </div>
         <div class="latest-list">
           <button class="latest-item" type="button" *ngFor="let item of latestItems" (click)="openPreview(item.title)">

@@ -39,6 +39,39 @@ The configuration serves the Angular application and proxies `/api/` to
 Update `server_name`, `root`, or `listen` if the server uses a domain name,
 different web root, or HTTPS.
 
+## GitHub Actions 自动部署到阿里云 ECS
+
+`.github/workflows/deploy-ecs.yml` 在 `master` 分支发生 push 或手动触发时执行：
+
+1. `npm ci` 并以生产模式构建（`--base-href /`）。
+2. 将 `dist/high-lower` 打包上传到 ECS。
+3. 在 ECS 上解压到临时目录后原子替换 `/var/www/kb-frontend`，并保留最近 5 份备份。
+4. 请求 `http://127.0.0.1/` 做健康检查；失败时自动回滚到上一版本。
+
+### 需要配置的 Secrets
+
+在 GitHub 仓库 **Settings → Secrets and variables → Actions → New repository secret** 添加：
+
+| 名称 | 说明 |
+| --- | --- |
+| `ECS_SSH_PRIVATE_KEY` | 可登录 ECS 的 SSH 私钥全文（包含 `BEGIN`/`END` 行）。不要提交到仓库。 |
+
+可选 Variables（不配置时使用默认值）：
+
+| 名称 | 默认值 |
+| --- | --- |
+| `ECS_HOST` | `47.114.102.203` |
+| `ECS_USER` | `root` |
+| `ECS_PORT` | `22` |
+| `ECS_DEPLOY_PATH` | `/var/www/kb-frontend` |
+
+### 触发方式
+
+- 推送到 `master`：`git push origin master`
+- 手动触发：GitHub 仓库 **Actions → Deploy frontend to Aliyun ECS → Run workflow**
+
+部署目录需与 Nginx 中的 `root /var/www/kb-frontend;` 保持一致。该流程只更新静态文件，不需要 reload Nginx。
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
