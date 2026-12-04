@@ -1,0 +1,72 @@
+<div class="doc-page-head">
+  <div>
+    <h1 class="doc-title">审核中心</h1>
+    <p class="doc-desc">处理用户提交的新增与修改申请。审核通过后内容才会对外发布。</p>
+  </div>
+  <div class="doc-actions">
+    <button class="doc-btn doc-btn--secondary" type="button" (click)="showGuide()"><svg aria-hidden="true"><use href="#kb-icon-info"></use></svg>审核规范</button>
+  </div>
+</div>
+
+<div class="doc-stats">
+  <div class="doc-stat">
+    <div class="doc-stat-label"><svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg>待我审核</div>
+    <div class="doc-stat-value">{{ stats.pending }}</div>
+    <div class="doc-stat-meta">按提交时间排序</div>
+  </div>
+  <div class="doc-stat">
+    <div class="doc-stat-label"><svg aria-hidden="true"><use href="#kb-icon-check"></use></svg>今日已处理</div>
+    <div class="doc-stat-value">{{ stats.processedToday }}</div>
+    <div class="doc-stat-meta">通过 {{ stats.approvedToday }} · 驳回 {{ stats.rejectedToday }}</div>
+  </div>
+  <div class="doc-stat">
+    <div class="doc-stat-label"><svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>平均时长</div>
+    <div class="doc-stat-value">{{ stats.avgHours }}<small style="font-size:13px"> 小时</small></div>
+    <div class="doc-stat-meta">近 7 日</div>
+  </div>
+  <div class="doc-stat">
+    <div class="doc-stat-label"><svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>超时提醒</div>
+    <div class="doc-stat-value">{{ stats.overdue }}</div>
+    <div class="doc-stat-meta">超过 24 小时未处理</div>
+  </div>
+</div>
+
+<div class="doc-card">
+  <div class="doc-card-head" style="display:block;padding:0">
+    <div class="doc-tabs" role="tablist" aria-label="审核状态">
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'pending'" (click)="setFilter('pending')">待审核 {{ tasks.length }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'approved'" (click)="setFilter('approved')">已通过 {{ stats.approvedToday }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'rejected'" (click)="setFilter('rejected')">已驳回 {{ stats.rejectedToday }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'all'" (click)="setFilter('all')">全部 {{ tasks.length }}</button>
+    </div>
+  </div>
+  <div class="doc-toolbar">
+    <div class="doc-search">
+      <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
+      <input type="search" [(ngModel)]="searchText" placeholder="搜索标题或提交人" aria-label="搜索审核任务">
+    </div>
+    <select class="doc-select" style="width:150px" aria-label="筛选变更类型"><option>全部类型</option><option>新增文档</option><option>修改文档</option></select>
+  </div>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>文档</th><th>提交人</th><th>变更类型</th><th>提交时间</th><th>等待时长</th><th style="text-align:right">操作</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let task of filtered">
+          <td>
+            <div class="doc-title-cell">
+              <span class="doc-title-cell-icon"><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg></span>
+              <div><div class="doc-table-title">{{ task.title }}</div><div class="doc-table-sub">{{ task.id.toUpperCase() }} · {{ task.versionFrom }} → {{ task.versionTo }}</div></div>
+            </div>
+          </td>
+          <td>{{ task.submitter }}<div class="doc-table-sub">{{ task.submitterOrg }}</div></td>
+          <td><span class="doc-badge" [ngClass]="task.type === '新增文档' ? 'badge-info' : 'badge-pending'">{{ task.type }}</span></td>
+          <td>{{ task.submittedAt }}</td>
+          <td><span [style.color]="task.waiting.indexOf('2') === 0 ? 'var(--kb-danger)' : 'inherit'">{{ task.waiting }}</span></td>
+          <td><div class="doc-actions-cell"><button class="doc-link" type="button" (click)="open(task)">审核</button></div></td>
+        </tr>
+        <tr *ngIf="!filtered.length"><td colspan="6"><div class="doc-empty">没有待处理任务，所有申请都已审核完成</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="doc-pagination"><span>共 {{ filtered.length }} 条任务</span><div><button class="doc-btn doc-btn--sm doc-btn--secondary" type="button" disabled>上一页</button> <button class="doc-btn doc-btn--sm doc-btn--secondary" type="button" disabled>下一页</button></div></div>
+</div>

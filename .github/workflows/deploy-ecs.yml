@@ -1,0 +1,117 @@
+name: Deploy frontend to Aliyun ECS
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ecs-deploy-master
+  cancel-in-progress: false
+
+env:
+  ECS_HOST: ${{ vars.ECS_HOST || '47.114.102.203' }}
+  ECS_USER: ${{ vars.ECS_USER || 'root' }}
+  ECS_PORT: ${{ vars.ECS_PORT || '22' }}
+  ECS_DEPLOY_PATH: ${{ vars.ECS_DEPLOY_PATH || '/var/www/kb-frontend' }}
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build -- --configuration production --base-href /
+
+      - name: Package bundle
+        run: tar -czf "$RUNNER_TEMP/kb-frontend.tgz" -C dist/high-lower .
+
+      - name: Setup SSH key
+        env:
+          ECS_SSH_PRIVATE_KEY: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "${ECS_SSH_PRIVATE_KEY:-}" ]; then
+            echo "Missing repository secret: ECS_SSH_PRIVATE_KEY" >&2
+            exit 1
+          fi
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$ECS_SSH_PRIVATE_KEY" | tr -d '\r' > "$HOME/.ssh/id_rsa"
+          chmod 600 "$HOME/.ssh/id_rsa"
+          ssh-keyscan -H -p "$ECS_PORT" "$ECS_HOST" >> "$HOME/.ssh/known_hosts"
+
+      - name: Upload bundle to ECS
+        run: |
+          scp -P "$ECS_PORT" -o IdentitiesOnly=yes -i "$HOME/.ssh/id_rsa" \
+            "$RUNNER_TEMP/kb-frontend.tgz" \
+            "$ECS_USER@$ECS_HOST:/tmp/kb-frontend.tgz"
+
+      - name: Deploy atomically on ECS
+        run: |
+          ssh -p "$ECS_PORT" -o IdentitiesOnly=yes -i "$HOME/.ssh/id_rsa" \
+            "$ECS_USER@$ECS_HOST" 'bash -s' -- "$ECS_DEPLOY_PATH" "$GITHUB_SHA" <<'REMOTE_SCRIPT'
+          set -euo pipefail
+          ROOT="$1"
+          SHA="$2"
+          ARCHIVE=/tmp/kb-frontend.tgz
+          STAGE="${ROOT}.next.$$"
+          BACKUP="${ROOT}.bak.$(date +%Y%m%d%H%M%S)"
+
+          case "$ROOT" in
+            ""|"/"|"/var"|"/www"|"/var/www")
+              echo "Unsafe ECS_DEPLOY_PATH: $ROOT" >&2
+              exit 1
+              ;;
+          esac
+
+          test -s "$ARCHIVE"
+          mkdir -p "$STAGE"
+          tar -xzf "$ARCHIVE" -C "$STAGE"
+          test -f "$STAGE/index.html"
+
+          rollback() {
+            if [ -d "$BACKUP" ]; then
+              if [ -d "$ROOT" ]; then rm -rf "$ROOT"; fi
+              mv "$BACKUP" "$ROOT"
+            fi
+            if [ -d "$STAGE" ]; then rm -rf "$STAGE"; fi
+            rm -f "$ARCHIVE"
+          }
+          trap rollback ERR
+
+          if [ -d "$ROOT" ]; then
+            mv "$ROOT" "$BACKUP"
+          fi
+          mv "$STAGE" "$ROOT"
+
+          # Only static files changed; Nginx does not need a reload.
+          if ! curl -fsS --max-time 10 http://127.0.0.1/ >/dev/null; then
+            echo "Health check failed, rolling back" >&2
+            false
+          fi
+
+          trap - ERR
+
+          # Keep the latest 5 backups only.
+          find "$(dirname "$ROOT")" -maxdepth 1 -type d \
+            -name "$(basename "$ROOT").bak.*" -printf '%T@ %p\n' \
+            | sort -rn | tail -n +6 | cut -d' ' -f2- \
+            | while IFS= read -r old; do rm -rf "$old"; done
+
+          rm -f "$ARCHIVE"
+          echo "Deployed $SHA to $ROOT"
+          REMOTE_SCRIPT

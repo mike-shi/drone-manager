@@ -1,0 +1,1953 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="集团知识中心第一阶段交互原型：统一知识入口、目录、检索、预览与权限治理。">
+  <title>集团知识中心 · 第一阶段原型</title>
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/layout.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <link rel="stylesheet" href="assets/overlays.css">
+  <link rel="stylesheet" href="assets/responsive.css">
+  <link rel="stylesheet" href="assets/permission.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳至主要内容</a>
+
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-4-4"></path>
+    </symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7"></path>
+      <path d="M5 9v11h14V9"></path>
+      <path d="M9 20v-6h6v6"></path>
+    </symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24">
+      <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"></path>
+    </symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24">
+      <path d="M6 3h8l4 4v14H6z"></path>
+      <path d="M14 3v5h5"></path>
+      <path d="M9 13h6M9 17h6"></path>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M12 3 20 6v6c0 5-3.4 7.9-8 9-4.6-1.1-8-4-8-9V6z"></path>
+      <path d="m9 12 2 2 4-5"></path>
+    </symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3"></circle>
+      <path d="M3 20v-2a6 6 0 0 1 12 0v2"></path>
+      <path d="M16 6a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"></path>
+    </symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+      <path d="M10 21h4"></path>
+    </symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M9.8 9a2.4 2.4 0 1 1 4.1 1.7c-1 .8-1.9 1.4-1.9 2.8"></path>
+      <path d="M12 17h.01"></path>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M20 15.2A8 8 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2"></path>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+    </symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16"></path>
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+      <path d="m9 5 7 7-7 7"></path>
+    </symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"></path>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14M14 7l5 5-5 5"></path>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 7v5l3 2"></path>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6"></path>
+      <circle cx="12" cy="12" r="2.5"></circle>
+    </symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24">
+      <path d="M6 4h12v17l-6-4-6 4z"></path>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 3v12M7 10l5 5 5-5M4 20h16"></path>
+    </symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24">
+      <path d="M3 5h18l-7 8v6l-4 2v-8z"></path>
+    </symbol>
+    <symbol id="icon-building" viewBox="0 0 24 24">
+      <path d="M4 21V6l8-3v18M12 21V9l8 3v9"></path>
+      <path d="M7 8h2M7 12h2M7 16h2M16 13h1M16 17h1M2 21h20"></path>
+    </symbol>
+    <symbol id="icon-team" viewBox="0 0 24 24">
+      <circle cx="8" cy="9" r="2.5"></circle>
+      <circle cx="17" cy="10" r="2"></circle>
+      <path d="M3 19a5 5 0 0 1 10 0M14 18a4 4 0 0 1 7 0"></path>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6"></path>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"></path>
+    </symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24">
+      <path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5z"></path>
+      <path d="m18.5 16 .7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7z"></path>
+    </symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24">
+      <path d="m12 3 9 5-9 5-9-5z"></path>
+      <path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path>
+    </symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+      <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+      <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+      <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+    </symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24">
+      <path d="M4 5h16v11H8l-4 4z"></path>
+      <path d="M8 9h8M8 12h5"></path>
+    </symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+      <path d="M3 3v5h5M12 7v5l3 2"></path>
+    </symbol>
+    <symbol id="icon-trend" viewBox="0 0 24 24">
+      <path d="m3 17 6-6 4 4 8-9"></path>
+      <path d="M15 6h6v6"></path>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"></path>
+    </symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24">
+      <path d="m4 20 4.5-1 10-10-3.5-3.5-10 10z"></path>
+      <path d="m13.5 7 3.5 3.5"></path>
+    </symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24">
+      <circle cx="5" cy="12" r="1"></circle>
+      <circle cx="12" cy="12" r="1"></circle>
+      <circle cx="19" cy="12" r="1"></circle>
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+      <path d="M8 3v4M16 3v4M3 10h18"></path>
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M12 3 2.5 20h19z"></path>
+      <path d="M12 9v5M12 17.5h.01"></path>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 11v5M12 8h.01"></path>
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.5"></circle>
+      <path d="M5 21a7 7 0 0 1 14 0"></path>
+    </symbol>
+    <symbol id="icon-adjust" viewBox="0 0 24 24">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path>
+      <circle cx="16" cy="7" r="2"></circle>
+      <circle cx="8" cy="17" r="2"></circle>
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 1 4 16.5z"></path>
+            <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 0 2.5-2.5z"></path>
+            <path d="M8 7h1M15 7h1"></path>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">集团知识中心</span>
+          <span class="brand-subtitle">KNOWLEDGE HUB</span>
+        </span>
+      </div>
+
+      <nav class="nav-scroll">
+        <div class="nav-group">
+          <p class="nav-label">知识服务</p>
+          <button class="nav-item" type="button" data-page-link="home" aria-current="page">
+            <svg aria-hidden="true"><use href="#icon-home"></use></svg>
+            <span>首页</span>
+          </button>
+          <button class="nav-item" type="button" data-page-link="directory">
+            <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+            <span>知识目录</span>
+          </button>
+          <button class="nav-item" type="button" data-page-link="search">
+            <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+            <span>统一检索</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-label">治理管理</p>
+          <button class="nav-item" type="button" data-page-link="organization">
+            <svg aria-hidden="true"><use href="#icon-users"></use></svg>
+            <span>身份与组织</span>
+          </button>
+          <button class="nav-item" type="button" data-page-link="permission">
+            <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
+            <span>权限中心</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-note">
+        <div class="sidebar-note-head">
+          <span>第一阶段</span>
+          <span class="stage-chip">进行中</span>
+        </div>
+        <p>统一入口、目录浏览、基础检索与可信权限底座。</p>
+      </div>
+    </aside>
+
+    <button class="nav-scrim" type="button" data-close-nav aria-label="关闭导航"></button>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="icon-button menu-button" type="button" data-open-nav aria-label="打开导航">
+          <svg aria-hidden="true"><use href="#icon-menu"></use></svg>
+        </button>
+
+        <div class="topbar-context">
+          <div class="topbar-kicker">企业知识工作台</div>
+          <div class="topbar-title" id="topbarTitle">首页</div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="topbar-search" type="button" data-open-search>
+            <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+            <span>搜索知识</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button class="icon-button" type="button" aria-label="通知" data-toast="当前没有新的通知">
+            <svg aria-hidden="true"><use href="#icon-bell"></use></svg>
+          </button>
+          <button class="icon-button" type="button" data-theme-toggle aria-label="切换深浅主题">
+            <svg class="moon-icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+            <svg class="sun-icon" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          </button>
+          <button class="icon-button" type="button" data-open-notes aria-label="查看原型说明">
+            <svg aria-hidden="true"><use href="#icon-help"></use></svg>
+          </button>
+          <button class="profile" type="button" data-toast="账号设置将在后续阶段开放">
+            <span class="avatar" aria-hidden="true">施</span>
+            <span class="profile-copy">
+              <span class="profile-name">施胡炜</span>
+              <span class="profile-role">集团知识管理员</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main id="mainContent" tabindex="-1">
+        <section class="page-view is-active" id="page-home" data-page="home" data-title="首页" aria-labelledby="homeTitle">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="hero-eyebrow">下午好，施胡炜 · 集团知识管理员</div>
+              <h1 id="homeTitle">让每一次查找，<br>都有可信答案。</h1>
+              <p class="hero-subtitle">统一检索制度、标准与经验。所有结果均按组织、角色与密级实时过滤，只呈现您有权查看的知识。</p>
+
+              <form class="hero-search" data-search-form>
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <label class="sr-only" for="homeSearchInput">搜索知识</label>
+                <input id="homeSearchInput" data-search-input type="search" placeholder="搜索制度、标准、流程或经验…" autocomplete="off">
+                <!-- <kbd>Enter</kbd> -->
+                <button class="button button-primary" type="submit">开始检索</button>
+              </form>
+
+              <div class="quick-queries" aria-label="热门搜索">
+                <span>常用：</span>
+                <button class="quick-query" type="button" data-quick-query="差旅费报销标准">差旅费报销</button>
+                <button class="quick-query" type="button" data-quick-query="安全生产责任制">安全生产</button>
+                <button class="quick-query" type="button" data-quick-query="设备检修规程">设备检修</button>
+              </div>
+
+              <!-- <div class="hero-stats" aria-label="知识服务示例指标">
+                <div class="hero-stat"><strong>12,684</strong>可见知识</div>
+                <div class="hero-stat"><strong>386</strong>本月新增</div>
+                <div class="hero-stat"><strong>0.82s</strong>检索 P95</div>
+              </div> -->
+            </div>
+
+            <div class="hero-visual" aria-hidden="true">
+              <div class="trust-orbit">
+                <div class="orbit-core">
+                  <svg><use href="#icon-shield"></use></svg>
+                </div>
+                <div class="orbit-card">
+                  <svg><use href="#icon-users"></use></svg>
+                  组织身份已同步
+                </div>
+                <div class="orbit-card">
+                  <svg><use href="#icon-lock"></use></svg>
+                  密级实时过滤
+                </div>
+                <div class="orbit-card">
+                  <svg><use href="#icon-file"></use></svg>
+                  来源与版本可追溯
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-grid section-block">
+            <section aria-labelledby="recommendTitle">
+              <div class="section-head">
+                <div class="section-title-wrap">
+                  <h2 id="recommendTitle">为你推荐</h2>
+                  <p>基于您的岗位、组织与近期浏览智能匹配</p>
+                </div>
+                <button class="text-link" type="button" data-toast="推荐已根据您的反馈重新计算">
+                  换一组
+                  <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                </button>
+              </div>
+
+              <div class="recommend-grid">
+                <article class="recommend-card">
+                  <div class="card-topline">
+                    <span class="file-icon"><svg aria-hidden="true"><use href="#icon-file"></use></svg></span>
+                    <span class="recommend-label">制度规范</span>
+                  </div>
+                  <h3>安全生产责任制管理办法（2026 修订版）</h3>
+                  <p class="recommend-reason">与您负责的安全生产目录更新相关，关键条款已完成专业校核。</p>
+                  <div class="card-meta">
+                    <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>安全监督部</span>
+                    <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>2 小时前</span>
+                  </div>
+                  <div class="card-action">
+                    <span class="small-status">现行有效</span>
+                    <button class="card-open" type="button" data-open-preview>
+                      查看知识
+                      <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                    </button>
+                  </div>
+                </article>
+
+                <article class="recommend-card">
+                  <div class="card-topline">
+                    <span class="file-icon"><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></span>
+                    <span class="recommend-label">企业标准</span>
+                  </div>
+                  <h3>设备巡检标准化作业指导书</h3>
+                  <p class="recommend-reason">来自设备管理专题，包含巡检路线、关键参数与异常处置清单。</p>
+                  <div class="card-meta">
+                    <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>生产技术部</span>
+                    <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>昨天</span>
+                  </div>
+                  <div class="card-action">
+                    <span class="small-status">已完成校核</span>
+                    <button class="card-open" type="button" data-open-preview>
+                      查看知识
+                      <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                    </button>
+                  </div>
+                </article>
+
+                <article class="recommend-card">
+                  <div class="card-topline">
+                    <span class="file-icon"><svg aria-hidden="true"><use href="#icon-message"></use></svg></span>
+                    <span class="recommend-label">常见问题</span>
+                  </div>
+                  <h3>差旅费用报销常见问题与办理口径</h3>
+                  <p class="recommend-reason">近 30 天被同事高频查阅，答案由财务共享中心维护。</p>
+                  <div class="card-meta">
+                    <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>财务共享中心</span>
+                    <span><svg aria-hidden="true"><use href="#icon-eye"></use></svg>1,286 次浏览</span>
+                  </div>
+                  <div class="card-action">
+                    <span class="small-status">持续维护</span>
+                    <button class="card-open" type="button" data-open-preview>
+                      查看知识
+                      <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                    </button>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <div class="side-stack">
+              <section class="surface quick-panel" aria-labelledby="quickTitle">
+                <div class="panel-head">
+                  <h2 id="quickTitle">快捷入口</h2>
+                  <svg width="18" height="18" aria-hidden="true"><use href="#icon-grid"></use></svg>
+                </div>
+                <div class="quick-links">
+                  <button class="quick-link" type="button" data-directory-jump="安全生产">
+                    <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
+                    <span>安全生产</span>
+                  </button>
+                  <button class="quick-link" type="button" data-directory-jump="企业标准">
+                    <svg aria-hidden="true"><use href="#icon-bookmark"></use></svg>
+                    <span>企业标准</span>
+                  </button>
+                  <button class="quick-link" type="button" data-directory-jump="规章制度">
+                    <svg aria-hidden="true"><use href="#icon-file"></use></svg>
+                    <span>规章制度</span>
+                  </button>
+                  <button class="quick-link" type="button" data-page-link="organization">
+                    <svg aria-hidden="true"><use href="#icon-users"></use></svg>
+                    <span>组织成员</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="surface latest-panel" aria-labelledby="latestTitle">
+                <div class="panel-head">
+                  <h2 id="latestTitle">最新发布</h2>
+                  <button class="text-link" type="button" data-page-link="directory">全部</button>
+                </div>
+                <div class="latest-list">
+                  <button class="latest-item" type="button" data-open-preview>
+                    <span class="latest-dot" aria-hidden="true"></span>
+                    <span class="latest-copy"><strong>集团合同管理实施细则</strong><small>法律合规部 · 管理制度</small></span>
+                    <span class="latest-time">今天</span>
+                  </button>
+                  <button class="latest-item" type="button" data-open-preview>
+                    <span class="latest-dot" aria-hidden="true"></span>
+                    <span class="latest-copy"><strong>燃机启停操作风险提示</strong><small>生产技术部 · 技术经验</small></span>
+                    <span class="latest-time">昨天</span>
+                  </button>
+                  <button class="latest-item" type="button" data-open-preview>
+                    <span class="latest-dot" aria-hidden="true"></span>
+                    <span class="latest-copy"><strong>固定资产处置流程指引</strong><small>财务管理部 · 业务流程</small></span>
+                    <span class="latest-time">2 天前</span>
+                  </button>
+                </div>
+              </section>
+
+              <div class="security-note">
+                <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
+                <div><strong>权限已实时生效</strong>当前展示内容已按“集团知识管理员 / 内部”范围完成过滤。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-view directory-page" id="page-directory" data-page="directory" data-title="知识目录" aria-labelledby="directoryPageTitle">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">知识门户与目录</div>
+              <h1 id="directoryPageTitle">知识目录</h1>
+              <p class="page-description">按业务体系逐级浏览，目录层级、可见范围和节点信息均由权限与元数据共同驱动。</p>
+            </div>
+            <button class="button button-secondary" type="button" data-toast="目录结构变更功能将在后续阶段开放">
+              <svg aria-hidden="true"><use href="#icon-layers"></use></svg>
+              目录管理
+            </button>
+          </div>
+
+          <div class="directory-shell">
+            <aside class="tree-panel" aria-label="知识目录树">
+              <div class="tree-search">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <label class="sr-only" for="treeFilter">筛选目录</label>
+                <input id="treeFilter" type="search" placeholder="筛选目录…">
+              </div>
+              <div class="tree-label"><span>全部目录</span><span>12,684</span></div>
+
+              <nav class="tree" aria-label="多级知识目录">
+                <div class="tree-branch">
+                  <div class="tree-row">
+                    <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="true" aria-label="收起集团知识资产">
+                      <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                    </button>
+                    <button class="tree-node is-active" type="button" data-tree-node data-title="全部知识" data-crumb="首页 / 知识目录" data-count="12,684">
+                      <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                      <span>集团知识资产</span>
+                    </button>
+                  </div>
+                  <div class="tree-children">
+                    <div class="tree-branch">
+                      <div class="tree-row">
+                        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="true" aria-label="收起制度规范">
+                          <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                        </button>
+                        <button class="tree-node" type="button" data-tree-node data-title="制度规范" data-crumb="首页 / 知识目录 / 制度规范" data-count="3,286">
+                          <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                          <span>制度规范</span>
+                        </button>
+                      </div>
+                      <div class="tree-children">
+                        <div class="tree-branch">
+                          <div class="tree-row">
+                            <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="true" aria-label="收起安全生产">
+                              <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                            </button>
+                            <button class="tree-node" type="button" data-tree-node data-title="安全生产" data-crumb="首页 / 知识目录 / 制度规范 / 安全生产" data-count="1,286">
+                              <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                              <span>安全生产</span>
+                            </button>
+                          </div>
+                          <div class="tree-children">
+                            <div class="tree-row">
+                              <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                              <button class="tree-node" type="button" data-tree-node data-title="应急预案" data-crumb="首页 / 知识目录 / 制度规范 / 安全生产 / 应急预案" data-count="328">
+                                <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                                <span>应急预案</span>
+                              </button>
+                            </div>
+                            <div class="tree-row">
+                              <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                              <button class="tree-node" type="button" data-tree-node data-title="设备管理" data-crumb="首页 / 知识目录 / 制度规范 / 安全生产 / 设备管理" data-count="612">
+                                <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                                <span>设备管理</span>
+                              </button>
+                            </div>
+                            <div class="tree-row">
+                              <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                              <button class="tree-node" type="button" data-tree-node data-title="作业规程" data-crumb="首页 / 知识目录 / 制度规范 / 安全生产 / 作业规程" data-count="346">
+                                <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                                <span>作业规程</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="tree-row">
+                          <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                          <button class="tree-node" type="button" data-tree-node data-title="规章制度" data-crumb="首页 / 知识目录 / 制度规范 / 规章制度" data-count="1,460">
+                            <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                            <span>规章制度</span>
+                          </button>
+                        </div>
+                        <div class="tree-row">
+                          <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                          <button class="tree-node" type="button" data-tree-node data-title="合规管理" data-crumb="首页 / 知识目录 / 制度规范 / 合规管理" data-count="540">
+                            <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                            <span>合规管理</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tree-branch">
+                      <div class="tree-row">
+                        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false" aria-label="展开企业标准">
+                          <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                        </button>
+                        <button class="tree-node" type="button" data-tree-node data-title="企业标准" data-crumb="首页 / 知识目录 / 企业标准" data-count="2,418">
+                          <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                          <span>企业标准</span>
+                        </button>
+                      </div>
+                      <div class="tree-children" hidden>
+                        <div class="tree-row">
+                          <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                          <button class="tree-node" type="button" data-tree-node data-title="技术标准" data-crumb="首页 / 知识目录 / 企业标准 / 技术标准" data-count="1,204">
+                            <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                            <span>技术标准</span>
+                          </button>
+                        </div>
+                        <div class="tree-row">
+                          <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                          <button class="tree-node" type="button" data-tree-node data-title="管理标准" data-crumb="首页 / 知识目录 / 企业标准 / 管理标准" data-count="898">
+                            <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                            <span>管理标准</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tree-branch">
+                      <div class="tree-row">
+                        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false" aria-label="展开业务流程">
+                          <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                        </button>
+                        <button class="tree-node" type="button" data-tree-node data-title="业务流程" data-crumb="首页 / 知识目录 / 业务流程" data-count="2,106">
+                          <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                          <span>业务流程</span>
+                        </button>
+                      </div>
+                      <div class="tree-children" hidden>
+                        <div class="tree-row">
+                          <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                          <button class="tree-node" type="button" data-tree-node data-title="财务管理" data-crumb="首页 / 知识目录 / 业务流程 / 财务管理" data-count="675">
+                            <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                            <span>财务管理</span>
+                          </button>
+                        </div>
+                        <div class="tree-row">
+                          <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                          <button class="tree-node" type="button" data-tree-node data-title="采购管理" data-crumb="首页 / 知识目录 / 业务流程 / 采购管理" data-count="522">
+                            <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                            <span>采购管理</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tree-row">
+                      <button class="tree-toggle is-leaf" type="button" aria-hidden="true" tabindex="-1"></button>
+                      <button class="tree-node" type="button" data-tree-node data-title="技术经验" data-crumb="首页 / 知识目录 / 技术经验" data-count="4,874">
+                        <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+                        <span>技术经验</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </nav>
+            </aside>
+
+            <section class="directory-main" aria-label="目录知识列表">
+              <nav class="breadcrumb" aria-label="面包屑" id="directoryBreadcrumb">
+                <button type="button" data-page-link="home">首页</button>
+                <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                <span>知识目录</span>
+              </nav>
+
+              <div class="directory-title-row">
+                <div>
+                  <h1 id="directoryTitle">全部知识</h1>
+                  <p>平台已按当前用户的组织、角色与密级自动过滤可见内容。</p>
+                  <div class="directory-stats">
+                    <span><strong id="directoryCount">12,684</strong> 条知识</span>
+                    <span>责任部门：<strong>集团知识管理部</strong></span>
+                    <span>最近更新：<strong>今天 15:42</strong></span>
+                  </div>
+                </div>
+                <button class="button button-primary" type="button" data-toast="已进入当前目录的全量检索">
+                  <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                  在本目录检索
+                </button>
+              </div>
+
+              <div class="toolbar">
+                <div class="filter-group" aria-label="知识类型筛选">
+                  <button class="filter-chip is-active" type="button" data-directory-filter="全部">全部</button>
+                  <button class="filter-chip" type="button" data-directory-filter="制度">制度</button>
+                  <button class="filter-chip" type="button" data-directory-filter="标准">标准</button>
+                  <button class="filter-chip" type="button" data-directory-filter="手册">手册</button>
+                  <button class="filter-chip" type="button" data-directory-filter="音视频">音视频</button>
+                </div>
+                <div class="toolbar-actions">
+                  <label class="sr-only" for="directorySort">排序方式</label>
+                  <select class="select-control" id="directorySort">
+                    <option>最近更新</option>
+                    <option>发布时间</option>
+                    <option>相关度</option>
+                  </select>
+                  <button class="button button-secondary" type="button" data-toast="筛选面板已准备，当前为原型演示">
+                    <svg aria-hidden="true"><use href="#icon-filter"></use></svg>
+                    更多筛选
+                  </button>
+                </div>
+              </div>
+
+              <div class="result-list" id="directoryList">
+                <article class="knowledge-row" data-kind="制度">
+                  <span class="file-icon"><svg aria-hidden="true"><use href="#icon-file"></use></svg></span>
+                  <div>
+                    <button class="knowledge-row-title" type="button" data-open-preview>安全生产责任制管理办法（2026 修订版）</button>
+                    <p>明确集团各级单位、部门及岗位的安全生产职责、考核方式与责任追究机制，适用于集团及所属企业。</p>
+                    <div class="meta-line">
+                      <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>安全监督部</span>
+                      <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>2026-10-18</span>
+                      <span class="tag tag-success">现行有效</span>
+                      <span class="tag">内部</span>
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    <button class="row-action" type="button" aria-label="收藏" data-favorite><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></button>
+                    <button class="row-action" type="button" aria-label="预览" data-open-preview><svg aria-hidden="true"><use href="#icon-eye"></use></svg></button>
+                  </div>
+                </article>
+
+                <article class="knowledge-row" data-kind="制度">
+                  <span class="file-icon"><svg aria-hidden="true"><use href="#icon-file"></use></svg></span>
+                  <div>
+                    <button class="knowledge-row-title" type="button" data-open-preview>生产安全事故应急预案管理规范</button>
+                    <p>规范综合预案、专项预案与现场处置方案的编制、评审、发布、演练和修订要求。</p>
+                    <div class="meta-line">
+                      <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>安全监督部</span>
+                      <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>2026-09-26</span>
+                      <span class="tag tag-success">现行有效</span>
+                      <span class="tag">受控</span>
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    <button class="row-action" type="button" aria-label="收藏" data-favorite><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></button>
+                    <button class="row-action" type="button" aria-label="预览" data-open-preview><svg aria-hidden="true"><use href="#icon-eye"></use></svg></button>
+                  </div>
+                </article>
+
+                <article class="knowledge-row" data-kind="标准">
+                  <span class="file-icon"><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></span>
+                  <div>
+                    <button class="knowledge-row-title" type="button" data-open-preview>设备巡检标准化作业指导书</button>
+                    <p>覆盖汽机、锅炉、电气等主要设备巡检路线、关键参数、判断标准及异常处置要求。</p>
+                    <div class="meta-line">
+                      <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>生产技术部</span>
+                      <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>2026-09-12</span>
+                      <span class="tag tag-success">现行有效</span>
+                      <span class="tag">内部</span>
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    <button class="row-action" type="button" aria-label="收藏" data-favorite><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></button>
+                    <button class="row-action" type="button" aria-label="预览" data-open-preview><svg aria-hidden="true"><use href="#icon-eye"></use></svg></button>
+                  </div>
+                </article>
+
+                <article class="knowledge-row" data-kind="手册">
+                  <span class="file-icon"><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></span>
+                  <div>
+                    <button class="knowledge-row-title" type="button" data-open-preview>燃机运行操作手册（第三分册）</button>
+                    <p>包含燃机启停操作步骤、运行监视参数、常见报警处置和典型操作票示例。</p>
+                    <div class="meta-line">
+                      <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>运行管理部</span>
+                      <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>2026-08-30</span>
+                      <span class="tag tag-success">现行有效</span>
+                      <span class="tag">受控</span>
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    <button class="row-action" type="button" aria-label="收藏" data-favorite><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></button>
+                    <button class="row-action" type="button" aria-label="预览" data-open-preview><svg aria-hidden="true"><use href="#icon-eye"></use></svg></button>
+                  </div>
+                </article>
+
+                <article class="knowledge-row" data-kind="音视频">
+                  <span class="file-icon"><svg aria-hidden="true"><use href="#icon-folder"></use></svg></span>
+                  <div>
+                    <button class="knowledge-row-title" type="button" data-open-preview>有限空间作业安全培训（视频）</button>
+                    <p>通过典型作业场景演示有限空间风险辨识、气体检测、监护和应急救援流程。</p>
+                    <div class="meta-line">
+                      <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>安全培训中心</span>
+                      <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>00:28:36</span>
+                      <span class="tag tag-success">已完成转写</span>
+                      <span class="tag">内部</span>
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    <button class="row-action" type="button" aria-label="收藏" data-favorite><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></button>
+                    <button class="row-action" type="button" aria-label="预览" data-open-preview><svg aria-hidden="true"><use href="#icon-eye"></use></svg></button>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page-view" id="page-search" data-page="search" data-title="统一检索" aria-labelledby="searchPageTitle">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">统一检索</div>
+              <h1 id="searchPageTitle">找到可信、可用的知识</h1>
+              <p class="page-description">关键词与语义检索统一入口，结果、摘要和预览链接均通过全链路权限过滤。</p>
+            </div>
+          </div>
+
+          <form class="search-page-form" data-search-form>
+            <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+            <label class="sr-only" for="searchPageInput">搜索知识</label>
+            <input id="searchPageInput" data-search-input type="search" value="差旅费报销标准" autocomplete="off">
+            <button class="button button-primary" type="submit">检索</button>
+          </form>
+
+          <div class="search-page-meta">
+            <div class="search-meta-left">
+              <span>找到 <strong id="searchResultCount">36</strong> 条与“<strong id="searchQueryLabel">差旅费报销标准</strong>”相关的结果</span>
+              <span class="tag tag-success"><svg width="12" height="12" aria-hidden="true"><use href="#icon-shield"></use></svg>已按权限过滤</span>
+              <span class="tag">用时 0.82 秒</span>
+            </div>
+            <label class="sr-only" for="searchSort">结果排序</label>
+            <select class="select-control" id="searchSort">
+              <option>按相关度</option>
+              <option>按更新时间</option>
+              <option>按权威等级</option>
+            </select>
+          </div>
+
+          <div class="search-layout">
+            <aside class="surface facet-panel" aria-label="检索筛选">
+              <div class="facet-group">
+                <div class="facet-title">知识类型 <span class="tag">全部</span></div>
+                <label class="facet-option"><input type="checkbox" checked> 制度 <span></span><small>18</small></label>
+                <label class="facet-option"><input type="checkbox"> 标准 <span></span><small>7</small></label>
+                <label class="facet-option"><input type="checkbox"> 手册 <span></span><small>6</small></label>
+              </div>
+              <div class="facet-group">
+                <div class="facet-title">来源系统</div>
+                <label class="facet-option"><input type="checkbox"> 知识库平台 <span></span><small>23</small></label>
+                <label class="facet-option"><input type="checkbox"> OA 公文 <span></span><small>9</small></label>
+                <label class="facet-option"><input type="checkbox"> 浙能办 <span></span><small>4</small></label>
+              </div>
+              <div class="facet-group">
+                <div class="facet-title">密级</div>
+                <label class="facet-option"><input type="checkbox" checked> 公开 <span></span><small>12</small></label>
+                <label class="facet-option"><input type="checkbox" checked> 内部 <span></span><small>24</small></label>
+                <label class="facet-option"><input type="checkbox"> 受控 <span></span><small>3</small></label>
+              </div>
+              <div class="facet-group">
+                <div class="facet-title">时间范围</div>
+                <label class="facet-option"><input type="radio" name="searchTime"> 不限</label>
+                <label class="facet-option"><input type="radio" name="searchTime"> 近一年</label>
+                <label class="facet-option"><input type="radio" name="searchTime"> 近三年</label>
+              </div>
+            </aside>
+
+            <section class="search-results" aria-label="检索结果">
+              <div class="result-list" id="searchResultList">
+                <article class="result-card">
+                  <div class="result-card-head">
+                    <div>
+                      <h3><button class="result-title-button" type="button" data-open-preview>集团差旅费用管理办法（2026 版）</button></h3>
+                      <div class="preview-tags"><span class="tag tag-primary">制度</span><span class="tag tag-success">现行有效</span><span class="tag">内部</span></div>
+                    </div>
+                    <button class="row-action" type="button" aria-label="收藏" data-favorite><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></button>
+                  </div>
+                  <p class="result-snippet">第三条　员工因公务发生的城市间交通费、住宿费和伙食补助费，按照<mark>差旅费报销标准</mark>据实报销。住宿费实行分地区限额管理，超出标准部分由个人承担……</p>
+                  <div class="meta-line">
+                    <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>财务共享中心</span>
+                    <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>更新于 2026-09-20</span>
+                    <span><svg aria-hidden="true"><use href="#icon-file"></use></svg>PDF</span>
+                    <span><svg aria-hidden="true"><use href="#icon-eye"></use></svg>3,426 次浏览</span>
+                  </div>
+                  <div class="result-evidence">
+                    <span class="source-badge"><svg aria-hidden="true"><use href="#icon-shield"></use></svg>匹配段落：第 3 章 费用标准</span>
+                    <span class="source-badge"><svg aria-hidden="true"><use href="#icon-check"></use></svg>权威等级：A</span>
+                  </div>
+                </article>
+
+                <article class="result-card">
+                  <div class="result-card-head">
+                    <div>
+                      <h3><button class="result-title-button" type="button" data-open-preview>差旅费用报销常见问题与办理口径</button></h3>
+                      <div class="preview-tags"><span class="tag tag-primary">知识条目</span><span class="tag tag-success">持续维护</span><span class="tag">内部</span></div>
+                    </div>
+                    <button class="row-action" type="button" aria-label="收藏" data-favorite><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></button>
+                  </div>
+                  <p class="result-snippet">问：出差期间临时改变行程，<mark>差旅费报销标准</mark>如何执行？答：因公务需要临时改变行程的，应补充审批说明。住宿费按照实际住宿地标准执行，交通费按原审批路线……</p>
+                  <div class="meta-line">
+                    <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>财务共享中心</span>
+                    <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>更新于 2026-10-08</span>
+                    <span><svg aria-hidden="true"><use href="#icon-file"></use></svg>FAQ</span>
+                    <span><svg aria-hidden="true"><use href="#icon-eye"></use></svg>1,286 次浏览</span>
+                  </div>
+                  <div class="result-evidence">
+                    <span class="source-badge"><svg aria-hidden="true"><use href="#icon-shield"></use></svg>匹配段落：临时改变行程</span>
+                    <span class="source-badge"><svg aria-hidden="true"><use href="#icon-check"></use></svg>权威等级：B</span>
+                  </div>
+                </article>
+
+                <article class="result-card">
+                  <div class="result-card-head">
+                    <div>
+                      <h3><button class="result-title-button" type="button" data-open-preview>差旅费用报销操作指引</button></h3>
+                      <div class="preview-tags"><span class="tag tag-primary">操作指引</span><span class="tag tag-success">现行有效</span><span class="tag">公开</span></div>
+                    </div>
+                    <button class="row-action" type="button" aria-label="收藏" data-favorite><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></button>
+                  </div>
+                  <p class="result-snippet">第 4 步，填写费用明细并上传凭证。系统将依据<mark>差旅费报销标准</mark>自动校验住宿费限额，超标单据需填写说明并提交上一级审批。</p>
+                  <div class="meta-line">
+                    <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>财务数字化部</span>
+                    <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>更新于 2026-08-14</span>
+                    <span><svg aria-hidden="true"><use href="#icon-file"></use></svg>DOCX</span>
+                    <span><svg aria-hidden="true"><use href="#icon-eye"></use></svg>928 次浏览</span>
+                  </div>
+                  <div class="result-evidence">
+                    <span class="source-badge"><svg aria-hidden="true"><use href="#icon-shield"></use></svg>匹配段落：费用明细校验</span>
+                    <span class="source-badge"><svg aria-hidden="true"><use href="#icon-check"></use></svg>权威等级：B</span>
+                  </div>
+                </article>
+              </div>
+
+              <div class="empty-state" id="searchEmpty">
+                <span class="empty-icon"><svg aria-hidden="true"><use href="#icon-search"></use></svg></span>
+                <h3>未找到匹配知识</h3>
+                <p>试试减少筛选条件、使用更短的关键词，或浏览“财务管理”目录。</p>
+                <button class="button button-secondary" type="button" data-page-link="directory">浏览知识目录</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page-view" id="page-preview" data-page="preview" data-title="知识预览" aria-labelledby="previewTitle">
+          <div class="preview-header">
+            <nav class="breadcrumb" aria-label="面包屑">
+              <button type="button" data-page-link="home">首页</button>
+              <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              <button type="button" data-page-link="directory">知识目录</button>
+              <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              <button type="button" data-page-link="directory">制度规范</button>
+              <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              <span>集团差旅费用管理办法</span>
+            </nav>
+            <div class="preview-title-row">
+              <div>
+                <div class="preview-tags">
+                  <span class="tag tag-primary">制度</span>
+                  <span class="tag tag-success">现行有效</span>
+                  <span class="tag">内部</span>
+                  <span class="tag">V3.2</span>
+                </div>
+                <h1 id="previewTitle">集团差旅费用管理办法（2026 版）</h1>
+              </div>
+              <div class="preview-actions">
+                <button class="button button-secondary" type="button" data-favorite>
+                  <svg aria-hidden="true"><use href="#icon-bookmark"></use></svg>
+                  <span>收藏</span>
+                </button>
+                <button class="button button-secondary" type="button" data-toast="当前知识允许在线查看，下载需提交申请">
+                  <svg aria-hidden="true"><use href="#icon-download"></use></svg>
+                  <span>下载</span>
+                </button>
+                <button class="button button-primary" type="button" data-toast="分享链接已复制（原型演示）">
+                  <svg aria-hidden="true"><use href="#icon-message"></use></svg>
+                  <span>分享</span>
+                </button>
+              </div>
+            </div>
+            <div class="meta-line">
+              <span><svg aria-hidden="true"><use href="#icon-building"></use></svg>财务共享中心</span>
+              <span><svg aria-hidden="true"><use href="#icon-clock"></use></svg>2026-09-20 发布</span>
+              <span><svg aria-hidden="true"><use href="#icon-eye"></use></svg>3,426 次浏览</span>
+              <span><svg aria-hidden="true"><use href="#icon-shield"></use></svg>来源可信，支持权限追溯</span>
+            </div>
+          </div>
+
+          <div class="preview-grid">
+            <article class="article-panel">
+              <div class="article-kicker">
+                <span>制度编号：<strong>CW-ZD-2026-014</strong></span>
+                <span>生效日期：<strong>2026 年 10 月 1 日</strong></span>
+              </div>
+
+              <div class="article-content">
+                <h2>第一章　总则</h2>
+                <p><strong>第一条</strong>　为规范集团差旅费用管理，控制差旅成本，保障公务活动有序开展，根据国家有关财经制度及集团财务管理要求，制定本办法。</p>
+                <p><strong>第二条</strong>　本办法适用于集团总部、所属各单位及全体员工因公务发生的国内差旅活动。</p>
+
+                <h2>第二章　费用标准</h2>
+                <p><strong>第三条</strong>　员工因公务发生的城市间交通费、住宿费和伙食补助费，按照<mark>差旅费报销标准</mark>据实报销。住宿费实行分地区限额管理，超出标准部分由个人承担。</p>
+                <div class="article-callout"><strong>检索命中</strong><br>“差旅费报销标准”出现在本办法第三章费用标准条款中，当前版本为该条款的最新有效版本。</div>
+
+                <h3>第六条　住宿费标准</h3>
+                <p>一线城市住宿费限额为每人每天不超过 650 元；省会城市及计划单列市不超过 550 元；其他城市不超过 450 元。实际住宿费低于限额的，按实际发生金额报销。</p>
+
+                <h3>第七条　伙食补助标准</h3>
+                <p>出差期间伙食补助费按每人每天 100 元包干使用，出差首日和末日按半天计算。由接待单位统一安排用餐的，不再重复发放伙食补助。</p>
+
+                <h2>第三章　报销与审批</h2>
+                <p><strong>第十二条</strong>　员工应在差旅结束后的 15 个工作日内提交报销申请，并上传合规票据、审批单及必要的行程说明。</p>
+                <p><strong>第十三条</strong>　确因公务需要改变原定行程的，应补充说明并经原审批人确认。因个人原因产生的额外费用，不予报销。</p>
+
+                <h2>第四章　附则</h2>
+                <p><strong>第十八条</strong>　本办法由集团财务共享中心负责解释，自 2026 年 10 月 1 日起施行，原《集团差旅费用管理办法（2023 版）》同时废止。</p>
+
+                <div class="article-footer">发布单位：集团财务共享中心　|　最后复审：2026 年 9 月 18 日　|　下次复审：2027 年 9 月</div>
+              </div>
+            </article>
+
+            <aside class="preview-side" aria-label="知识辅助信息">
+              <section class="side-card">
+                <h2>知识信息</h2>
+                <dl class="meta-list">
+                  <div><dt>责任部门</dt><dd>财务共享中心</dd></div>
+                  <div><dt>知识目录</dt><dd>制度规范 / 财务管理</dd></div>
+                  <div><dt>密级</dt><dd><span class="tag">内部</span></dd></div>
+                  <div><dt>来源系统</dt><dd>知识库平台</dd></div>
+                  <div><dt>当前版本</dt><dd>V3.2 · 2026-09-20</dd></div>
+                  <div><dt>有效期限</dt><dd>长期有效，年度复审</dd></div>
+                </dl>
+              </section>
+
+              <section class="side-card permission-card">
+                <header><svg aria-hidden="true"><use href="#icon-shield"></use></svg>您有权查看此知识</header>
+                <p>授权依据：集团知识管理员角色 · 集团总部组织范围 · 内部密级。访问记录已纳入审计。</p>
+              </section>
+
+              <section class="side-card">
+                <h2>相关知识</h2>
+                <div class="related-list">
+                  <button class="related-item" type="button" data-open-preview>
+                    <svg aria-hidden="true"><use href="#icon-file"></use></svg>
+                    <span>差旅费用报销常见问题与办理口径</span>
+                  </button>
+                  <button class="related-item" type="button" data-open-preview>
+                    <svg aria-hidden="true"><use href="#icon-file"></use></svg>
+                    <span>集团费用报销审批权限表</span>
+                  </button>
+                  <button class="related-item" type="button" data-open-preview>
+                    <svg aria-hidden="true"><use href="#icon-file"></use></svg>
+                    <span>差旅费用报销操作指引</span>
+                  </button>
+                </div>
+              </section>
+
+              <div class="security-note">
+                <svg aria-hidden="true"><use href="#icon-history"></use></svg>
+                <div><strong>版本与来源可追溯</strong>支持查看历史版本、发布记录和变更说明。</div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page-view" id="page-organization" data-page="organization" data-title="身份与组织" aria-labelledby="organizationTitle">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">统一身份底座</div>
+              <h1 id="organizationTitle">身份与组织</h1>
+              <p class="page-description">集团域账号统一登录，多级组织、岗位和虚拟团队随目录服务自动同步。</p>
+            </div>
+            <button class="button button-secondary" type="button" data-toast="本次组织同步已完成，耗时 18 秒">
+              <svg aria-hidden="true"><use href="#icon-history"></use></svg>
+              立即同步
+            </button>
+          </div>
+
+          <div class="stats-strip">
+            <article class="metric-card"><span>已同步组织</span><strong>1,286</strong><small>同步正常</small></article>
+            <article class="metric-card"><span>组织成员</span><strong>29,807</strong><small>覆盖 4 家二级单位</small></article>
+            <article class="metric-card"><span>虚拟团队</span><strong>186</strong><small>12 个本月新增</small></article>
+            <article class="metric-card"><span>待处理异常</span><strong>3</strong><small>需管理员确认</small></article>
+          </div>
+
+          <div class="org-layout">
+            <section class="surface org-tree-card" aria-labelledby="orgTreeTitle">
+              <div class="panel-head">
+                <h2 id="orgTreeTitle">组织架构</h2>
+                <span class="tag tag-success">已同步</span>
+              </div>
+              <div class="tree-search">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <label class="sr-only" for="orgSearch">搜索组织</label>
+                <input id="orgSearch" type="search" placeholder="搜索组织或成员…">
+              </div>
+              <nav class="org-tree" aria-label="组织树">
+                <button class="org-node level-1" type="button" data-org-node data-org-title="集团总部">
+                  <svg aria-hidden="true"><use href="#icon-building"></use></svg><span>集团总部</span><small>1,286</small>
+                </button>
+                <button class="org-node level-2 is-active" type="button" data-org-node data-org-title="浙江能源股份有限公司">
+                  <svg aria-hidden="true"><use href="#icon-building"></use></svg><span>浙江能源股份有限公司</span><small>628</small>
+                </button>
+                <button class="org-node level-3" type="button" data-org-node data-org-title="集团财务共享中心">
+                  <svg aria-hidden="true"><use href="#icon-users"></use></svg><span>集团财务共享中心</span><small>68</small>
+                </button>
+                <button class="org-node level-3" type="button" data-org-node data-org-title="安全监督部">
+                  <svg aria-hidden="true"><use href="#icon-users"></use></svg><span>安全监督部</span><small>42</small>
+                </button>
+                <button class="org-node level-3" type="button" data-org-node data-org-title="生产技术部">
+                  <svg aria-hidden="true"><use href="#icon-users"></use></svg><span>生产技术部</span><small>56</small>
+                </button>
+                <button class="org-node level-2" type="button" data-org-node data-org-title="浙江浙能电力股份有限公司">
+                  <svg aria-hidden="true"><use href="#icon-building"></use></svg><span>浙江浙能电力股份有限公司</span><small>386</small>
+                </button>
+                <button class="org-node level-2" type="button" data-org-node data-org-title="浙江浙能燃气股份有限公司">
+                  <svg aria-hidden="true"><use href="#icon-building"></use></svg><span>浙江浙能燃气股份有限公司</span><small>272</small>
+                </button>
+                <button class="org-node level-2" type="button" data-org-node data-org-title="虚拟团队">
+                  <svg aria-hidden="true"><use href="#icon-team"></use></svg><span>虚拟团队</span><small>186</small>
+                </button>
+              </nav>
+            </section>
+
+            <div class="org-detail">
+              <section class="surface org-profile">
+                <div class="org-title-wrap">
+                  <span class="org-avatar"><svg aria-hidden="true"><use href="#icon-building"></use></svg></span>
+                  <div>
+                    <h2 id="orgDetailTitle">浙江能源股份有限公司</h2>
+                    <p>组织编码：ZNE-1000　·　负责人：周明远　·　上级组织：集团总部</p>
+                  </div>
+                </div>
+                <button class="button button-secondary" type="button" data-toast="组织编辑将在后续阶段开放">
+                  <svg aria-hidden="true"><use href="#icon-file"></use></svg>
+                  编辑组织
+                </button>
+              </section>
+
+              <section class="surface member-panel" aria-labelledby="memberTitle">
+                <div class="table-toolbar">
+                  <h2 id="memberTitle">成员与角色</h2>
+                  <button class="button button-secondary" type="button" data-toast="成员导入功能将在后续阶段开放">成员导入</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <caption class="sr-only">当前组织成员、岗位、角色和账号同步状态</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">成员</th>
+                        <th scope="col">部门</th>
+                        <th scope="col">岗位</th>
+                        <th scope="col">平台角色</th>
+                        <th scope="col">状态</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span class="member-cell"><span class="mini-avatar">施</span>施胡炜</span></td>
+                        <td>知识管理部</td>
+                        <td>知识运营主管</td>
+                        <td>集团知识管理员</td>
+                        <td><span class="tag tag-success">已同步</span></td>
+                      </tr>
+                      <tr>
+                        <td><span class="member-cell"><span class="mini-avatar">周</span>周明远</span></td>
+                        <td>综合办公室</td>
+                        <td>部门负责人</td>
+                        <td>公司管理员</td>
+                        <td><span class="tag tag-success">已同步</span></td>
+                      </tr>
+                      <tr>
+                        <td><span class="member-cell"><span class="mini-avatar">林</span>林书禾</span></td>
+                        <td>安全监督部</td>
+                        <td>安全管理专员</td>
+                        <td>知识专员</td>
+                        <td><span class="tag tag-success">已同步</span></td>
+                      </tr>
+                      <tr>
+                        <td><span class="member-cell"><span class="mini-avatar">沈</span>沈知远</span></td>
+                        <td>生产技术部</td>
+                        <td>汽机专工</td>
+                        <td>业务专家</td>
+                        <td><span class="tag tag-warning">信息待确认</span></td>
+                      </tr>
+                      <tr>
+                        <td><span class="member-cell"><span class="mini-avatar">许</span>许嘉宁</span></td>
+                        <td>财务共享中心</td>
+                        <td>财务审核员</td>
+                        <td>审核员</td>
+                        <td><span class="tag tag-success">已同步</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-view" id="page-permission" data-page="permission" data-title="权限中心" aria-labelledby="permissionTitle">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">分级权限管控</div>
+              <h1 id="permissionTitle">权限分配</h1>
+              <p class="page-description">按知识空间配置授权，组织、个人、角色与内容密级四维取交集，下级权限只能收紧。</p>
+            </div>
+            <div class="permission-heading-actions">
+              <button class="button button-secondary" type="button" data-permission-simulate>
+                <svg aria-hidden="true"><use href="#icon-adjust"></use></svg>
+                权限模拟器
+              </button>
+              <button class="button button-primary" type="button" data-open-grant>
+                <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
+                新增授权
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-strip permission-stats">
+            <article class="metric-card"><span>已配置知识空间</span><strong>24</strong><small>本月新增 3 个</small></article>
+            <article class="metric-card"><span>有效授权对象</span><strong>186</strong><small>含 12 个应用身份</small></article>
+            <article class="metric-card"><span>7 天内到期</span><strong>12</strong><small>已发送续期提醒</small></article>
+            <article class="metric-card"><span>待审批</span><strong>3</strong><small>最长等待 4 小时</small></article>
+          </div>
+
+          <div class="permission-tabs" role="tablist" aria-label="权限中心视图">
+            <button class="permission-tab is-active" id="tabAllocation" type="button" role="tab" aria-selected="true" aria-controls="permissionPanelAllocation" data-permission-tab="allocation">
+              <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
+              权限分配
+            </button>
+            <button class="permission-tab" id="tabRules" type="button" role="tab" aria-selected="false" aria-controls="permissionPanelRules" data-permission-tab="rules">
+              <svg aria-hidden="true"><use href="#icon-layers"></use></svg>
+              继承与规则
+            </button>
+            <button class="permission-tab" id="tabMatrix" type="button" role="tab" aria-selected="false" aria-controls="permissionPanelMatrix" data-permission-tab="matrix">
+              <svg aria-hidden="true"><use href="#icon-grid"></use></svg>
+              角色矩阵
+            </button>
+            <button class="permission-tab" id="tabApproval" type="button" role="tab" aria-selected="false" aria-controls="permissionPanelApproval" data-permission-tab="approval">
+              <svg aria-hidden="true"><use href="#icon-history"></use></svg>
+              审批与审计
+            </button>
+          </div>
+
+          <div id="permissionPanelAllocation" role="tabpanel" aria-labelledby="tabAllocation" data-permission-panel="allocation">
+            <div class="permission-allocation-layout">
+              <aside class="surface permission-scope-browser" aria-labelledby="scopeBrowserTitle">
+                <div class="permission-panel-head">
+                  <div>
+                    <span class="panel-kicker">授权范围</span>
+                    <h2 id="scopeBrowserTitle">知识空间</h2>
+                  </div>
+                  <button class="row-action" type="button" data-permission-simulate aria-label="打开权限模拟器">
+                    <svg aria-hidden="true"><use href="#icon-adjust"></use></svg>
+                  </button>
+                </div>
+                <div class="tree-search permission-scope-search">
+                  <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                  <label class="sr-only" for="permissionScopeFilter">搜索知识空间</label>
+                  <input id="permissionScopeFilter" type="search" placeholder="搜索知识空间…">
+                </div>
+                <nav class="permission-scope-list" aria-label="知识空间列表">
+                  <button class="permission-scope-item" type="button" data-grant-scope data-scope-title="集团知识资产" data-scope-code="KS-GROUP-001" data-scope-count="12,684">
+                    <span class="scope-glyph"><svg aria-hidden="true"><use href="#icon-folder"></use></svg></span>
+                    <span class="scope-copy"><strong>集团知识资产</strong><small>KS-GROUP-001 · 12,684 条</small></span>
+                  </button>
+                  <button class="permission-scope-item is-active" type="button" data-grant-scope data-scope-title="安全生产知识空间" data-scope-code="KS-SAFE-012" data-scope-count="1,286" aria-current="true">
+                    <span class="scope-glyph"><svg aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+                    <span class="scope-copy"><strong>安全生产知识空间</strong><small>KS-SAFE-012 · 1,286 条</small></span>
+                  </button>
+                  <div class="permission-scope-children">
+                    <button class="permission-scope-item scope-child" type="button" data-grant-scope data-scope-title="应急预案" data-scope-code="KS-SAFE-EM-01" data-scope-count="328">
+                      <span class="scope-glyph"><svg aria-hidden="true"><use href="#icon-file"></use></svg></span>
+                      <span class="scope-copy"><strong>应急预案</strong><small>328 条 · 含下级</small></span>
+                    </button>
+                    <button class="permission-scope-item scope-child" type="button" data-grant-scope data-scope-title="设备管理" data-scope-code="KS-SAFE-EQ-02" data-scope-count="612">
+                      <span class="scope-glyph"><svg aria-hidden="true"><use href="#icon-file"></use></svg></span>
+                      <span class="scope-copy"><strong>设备管理</strong><small>612 条 · 含下级</small></span>
+                    </button>
+                  </div>
+                  <button class="permission-scope-item" type="button" data-grant-scope data-scope-title="财务共享知识空间" data-scope-code="KS-FIN-004" data-scope-count="968">
+                    <span class="scope-glyph"><svg aria-hidden="true"><use href="#icon-folder"></use></svg></span>
+                    <span class="scope-copy"><strong>财务共享知识空间</strong><small>KS-FIN-004 · 968 条</small></span>
+                  </button>
+                  <button class="permission-scope-item" type="button" data-grant-scope data-scope-title="生产技术知识空间" data-scope-code="KS-PROD-007" data-scope-count="2,104">
+                    <span class="scope-glyph"><svg aria-hidden="true"><use href="#icon-folder"></use></svg></span>
+                    <span class="scope-copy"><strong>生产技术知识空间</strong><small>KS-PROD-007 · 2,104 条</small></span>
+                  </button>
+                </nav>
+                <div class="scope-browser-footer">
+                  <svg aria-hidden="true"><use href="#icon-lock"></use></svg>
+                  <div><strong>当前最高密级：内部</strong><span>授权不得突破空间密级上限</span></div>
+                </div>
+              </aside>
+
+              <section class="surface grant-list-panel" aria-labelledby="grantListTitle">
+                <div class="grant-scope-header">
+                  <div>
+                    <div class="breadcrumb">
+                      <span>知识空间</span>
+                      <svg aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+                      <span id="grantScopeBreadcrumb">安全生产知识空间</span>
+                    </div>
+                    <h2 id="grantListTitle">安全生产知识空间</h2>
+                    <p><span id="grantScopeMeta">KS-SAFE-012 · 1,286 条知识 · 责任部门：安全监督部</span></p>
+                    <div class="preview-tags">
+                      <span class="tag tag-success">权限已生效</span>
+                      <span class="tag">内部密级</span>
+                      <span class="tag">继承集团策略</span>
+                    </div>
+                  </div>
+                  <button class="button button-secondary" type="button" data-grant-scope-edit>
+                    <svg aria-hidden="true"><use href="#icon-edit"></use></svg>
+                    范围设置
+                  </button>
+                </div>
+
+                <div class="grant-effective-note">
+                  <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
+                  <div><strong>检索即鉴权</strong><span>下方授权对象进入本空间时，系统将实时叠加组织、角色与密级约束。</span></div>
+                </div>
+
+                <div class="grant-toolbar">
+                  <div class="grant-filter-chips" role="group" aria-label="按授权对象类型筛选">
+                    <button class="filter-chip is-active" type="button" data-grant-filter="all">全部</button>
+                    <button class="filter-chip" type="button" data-grant-filter="org">组织</button>
+                    <button class="filter-chip" type="button" data-grant-filter="role">角色</button>
+                    <button class="filter-chip" type="button" data-grant-filter="user">个人</button>
+                    <button class="filter-chip" type="button" data-grant-filter="team">团队</button>
+                    <button class="filter-chip" type="button" data-grant-filter="tag">标签</button>
+                    <button class="filter-chip" type="button" data-grant-filter="app">应用</button>
+                  </div>
+                  <div class="grant-toolbar-actions">
+                    <label class="compact-search" for="grantSearch">
+                      <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                      <input id="grantSearch" type="search" placeholder="筛选对象…">
+                    </label>
+                    <button class="icon-button" type="button" aria-label="刷新授权列表" data-permission-refresh>
+                      <svg aria-hidden="true"><use href="#icon-history"></use></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-wrap permission-grant-table-wrap">
+                  <table class="permission-grant-table">
+                    <caption class="sr-only">安全生产知识空间当前授权对象、权限动作、密级上限、继承策略和有效期</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">授权对象</th>
+                        <th scope="col">类型</th>
+                        <th scope="col">权限动作</th>
+                        <th scope="col">密级上限</th>
+                        <th scope="col">继承策略</th>
+                        <th scope="col">有效期</th>
+                        <th scope="col">状态</th>
+                        <th scope="col"><span class="sr-only">操作</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="grantTableBody">
+                      <tr data-grant-type="org" data-grant-name="安全监督部">
+                        <td><div class="object-cell"><span class="object-avatar object-org"><svg aria-hidden="true"><use href="#icon-building"></use></svg></span><div><strong>安全监督部</strong><small>集团总部 · 42 人</small></div></div></td>
+                        <td><span class="tag">组织</span></td>
+                        <td><div class="permission-token-list"><span class="permission-token">查看</span><span class="permission-token">检索</span><span class="permission-token">预览</span><span class="permission-token">下载</span></div></td>
+                        <td><span class="tag tag-warning">内部</span></td>
+                        <td><span class="inherit-label"><svg aria-hidden="true"><use href="#icon-layers"></use></svg>含下级</span></td>
+                        <td>长期有效</td>
+                        <td><span class="tag tag-success">生效中</span></td>
+                        <td><div class="grant-row-actions"><button class="row-action" type="button" aria-label="编辑安全监督部授权" data-edit-grant><svg aria-hidden="true"><use href="#icon-edit"></use></svg></button><button class="row-action" type="button" aria-label="申请收回安全监督部授权" data-revoke-grant><svg aria-hidden="true"><use href="#icon-more"></use></svg></button></div></td>
+                      </tr>
+                      <tr data-grant-type="role" data-grant-name="安全知识专员">
+                        <td><div class="object-cell"><span class="object-avatar object-role"><svg aria-hidden="true"><use href="#icon-shield"></use></svg></span><div><strong>安全知识专员</strong><small>平台角色 · 18 人</small></div></div></td>
+                        <td><span class="tag">角色</span></td>
+                        <td><div class="permission-token-list"><span class="permission-token">查看</span><span class="permission-token">检索</span><span class="permission-token">预览</span><span class="permission-token">管理</span></div></td>
+                        <td><span class="tag tag-warning">内部</span></td>
+                        <td><span class="inherit-label">不继承</span></td>
+                        <td>2027-06-30</td>
+                        <td><span class="tag tag-success">生效中</span></td>
+                        <td><div class="grant-row-actions"><button class="row-action" type="button" aria-label="编辑安全知识专员授权" data-edit-grant><svg aria-hidden="true"><use href="#icon-edit"></use></svg></button><button class="row-action" type="button" aria-label="申请收回安全知识专员授权" data-revoke-grant><svg aria-hidden="true"><use href="#icon-more"></use></svg></button></div></td>
+                      </tr>
+                      <tr data-grant-type="user" data-grant-name="林书禾">
+                        <td><div class="object-cell"><span class="object-avatar object-user">林</span><div><strong>林书禾</strong><small>安全监督部 · 知识专员</small></div></div></td>
+                        <td><span class="tag">个人</span></td>
+                        <td><div class="permission-token-list"><span class="permission-token">查看</span><span class="permission-token">检索</span><span class="permission-token">预览</span></div></td>
+                        <td><span class="tag tag-warning">受控</span></td>
+                        <td><span class="inherit-label">定向授权</span></td>
+                        <td><span class="expiry-warning">7 天后到期</span></td>
+                        <td><span class="tag tag-warning">即将到期</span></td>
+                        <td><div class="grant-row-actions"><button class="row-action" type="button" aria-label="编辑林书禾授权" data-edit-grant><svg aria-hidden="true"><use href="#icon-edit"></use></svg></button><button class="row-action" type="button" aria-label="申请收回林书禾授权" data-revoke-grant><svg aria-hidden="true"><use href="#icon-more"></use></svg></button></div></td>
+                      </tr>
+                      <tr data-grant-type="team" data-grant-name="应急预案项目组">
+                        <td><div class="object-cell"><span class="object-avatar object-team"><svg aria-hidden="true"><use href="#icon-team"></use></svg></span><div><strong>应急预案项目组</strong><small>虚拟团队 · 16 人</small></div></div></td>
+                        <td><span class="tag">虚拟团队</span></td>
+                        <td><div class="permission-token-list"><span class="permission-token">查看</span><span class="permission-token">检索</span><span class="permission-token">预览</span><span class="permission-token">下载</span></div></td>
+                        <td><span class="tag tag-warning">内部</span></td>
+                        <td><span class="inherit-label">团队范围</span></td>
+                        <td>2026-12-31</td>
+                        <td><span class="tag tag-success">生效中</span></td>
+                        <td><div class="grant-row-actions"><button class="row-action" type="button" aria-label="编辑应急预案项目组授权" data-edit-grant><svg aria-hidden="true"><use href="#icon-edit"></use></svg></button><button class="row-action" type="button" aria-label="申请收回应急预案项目组授权" data-revoke-grant><svg aria-hidden="true"><use href="#icon-more"></use></svg></button></div></td>
+                      </tr>
+                      <tr data-grant-type="app" data-grant-name="ERP智能助手">
+                        <td><div class="object-cell"><span class="object-avatar object-app"><svg aria-hidden="true"><use href="#icon-grid"></use></svg></span><div><strong>ERP 智能助手</strong><small>应用身份 · app-erp-ai</small></div></div></td>
+                        <td><span class="tag">应用</span></td>
+                        <td><div class="permission-token-list"><span class="permission-token">检索</span><span class="permission-token">获取片段</span></div></td>
+                        <td><span class="tag tag-warning">内部</span></td>
+                        <td><span class="inherit-label">Scope 限定</span></td>
+                        <td>2027-03-31</td>
+                        <td><span class="tag tag-success">生效中</span></td>
+                        <td><div class="grant-row-actions"><button class="row-action" type="button" aria-label="编辑ERP智能助手授权" data-edit-grant><svg aria-hidden="true"><use href="#icon-edit"></use></svg></button><button class="row-action" type="button" aria-label="申请收回ERP智能助手授权" data-revoke-grant><svg aria-hidden="true"><use href="#icon-more"></use></svg></button></div></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="permission-table-footer">
+                  <span>共 <strong id="grantVisibleCount">5</strong> 个授权对象</span>
+                  <span><svg aria-hidden="true"><use href="#icon-history"></use></svg>最近更新：今天 15:42</span>
+                </div>
+              </section>
+
+              <aside class="surface permission-policy-panel" aria-labelledby="policyCheckTitle">
+                <div class="permission-panel-head">
+                  <div>
+                    <span class="panel-kicker">实时校验</span>
+                    <h2 id="policyCheckTitle">授权边界</h2>
+                  </div>
+                  <span class="tag tag-success">通过</span>
+                </div>
+                <div class="policy-check-list">
+                  <div class="policy-check-item">
+                    <span class="check-mark"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+                    <div><strong>上级范围已继承</strong><span>集团知识资产 → 安全生产知识空间</span></div>
+                  </div>
+                  <div class="policy-check-item">
+                    <span class="check-mark"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+                    <div><strong>无越权扩大</strong><span>所有授权均未突破上级密级</span></div>
+                  </div>
+                  <div class="policy-check-item">
+                    <span class="check-mark"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+                    <div><strong>默认拒绝生效</strong><span>未授权成员不可检索或预览</span></div>
+                  </div>
+                  <div class="policy-check-item attention">
+                    <span class="check-mark"><svg aria-hidden="true"><use href="#icon-clock"></use></svg></span>
+                    <div><strong>12 项授权即将到期</strong><span>到期后自动收回，不保留隐性权限</span></div>
+                  </div>
+                </div>
+                <div class="inheritance-path">
+                  <span class="panel-kicker">继承路径</span>
+                  <div class="inheritance-node"><span>01</span><div><strong>集团知识资产</strong><small>组织范围 · 内部</small></div><span class="tag">基础</span></div>
+                  <div class="inheritance-line" aria-hidden="true"></div>
+                  <div class="inheritance-node is-current"><span>02</span><div><strong>安全生产知识空间</strong><small>含下级 · 内部</small></div><span class="tag tag-success">当前</span></div>
+                </div>
+                <button class="button button-secondary permission-policy-action" type="button" data-permission-jump="rules">
+                  查看完整继承规则
+                  <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                </button>
+              </aside>
+            </div>
+          </div>
+
+          <div id="permissionPanelRules" role="tabpanel" aria-labelledby="tabRules" data-permission-panel="rules" hidden>
+            <div class="permission-grid permission-rules-layout">
+              <section aria-labelledby="dimensionTitle">
+                <div class="section-head">
+                  <div class="section-title-wrap">
+                    <h2 id="dimensionTitle">四维叠加授权模型</h2>
+                    <p>四个维度同时约束，最终可见范围取交集</p>
+                  </div>
+                </div>
+                <div class="dimension-grid">
+                  <article class="dimension-card">
+                    <header><span class="dimension-icon"><svg aria-hidden="true"><use href="#icon-building"></use></svg></span>组织维度</header>
+                    <p>按集团、公司、部门或虚拟团队授权；沿组织树继承，下级只能收紧，不能突破上级范围。</p>
+                  </article>
+                  <article class="dimension-card">
+                    <header><span class="dimension-icon"><svg aria-hidden="true"><use href="#icon-users"></use></svg></span>个人维度</header>
+                    <p>支持个人知识空间、点对点共享和定向授权；授权可设置有效期，到期自动回收。</p>
+                  </article>
+                  <article class="dimension-card">
+                    <header><span class="dimension-icon"><svg aria-hidden="true"><use href="#icon-shield"></use></svg></span>角色维度</header>
+                    <p>角色决定可执行的操作，不直接决定可见内容；外部应用仅授予完成业务所需的最小 Scope。</p>
+                  </article>
+                  <article class="dimension-card">
+                    <header><span class="dimension-icon"><svg aria-hidden="true"><use href="#icon-lock"></use></svg></span>内容维度</header>
+                    <p>公开、内部、受控、秘密四级密级；与组织授权取交集，按密级就高不就低执行。</p>
+                  </article>
+                </div>
+
+                <section class="surface inheritance-demo" aria-labelledby="inheritanceDemoTitle">
+                  <div class="table-toolbar">
+                    <div>
+                      <span class="panel-kicker">继承示例</span>
+                      <h2 id="inheritanceDemoTitle">上级授权在下级如何收紧</h2>
+                    </div>
+                    <span class="tag tag-success"><svg width="13" height="13" aria-hidden="true"><use href="#icon-check"></use></svg>规则校验通过</span>
+                  </div>
+                  <div class="inheritance-demo-grid">
+                    <div class="inheritance-demo-node">
+                      <span class="step-index">上级</span>
+                      <strong>集团知识资产</strong>
+                      <small>查看 · 检索 · 预览 · 下载</small>
+                      <span class="tag">内部</span>
+                    </div>
+                    <div class="inheritance-demo-arrow"><svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg><span>继承</span></div>
+                    <div class="inheritance-demo-node is-current">
+                      <span class="step-index">当前</span>
+                      <strong>安全生产知识空间</strong>
+                      <small>查看 · 检索 · 预览</small>
+                      <span class="tag tag-success">已收紧下载</span>
+                    </div>
+                    <div class="inheritance-demo-arrow is-blocked"><svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg><span>禁止</span></div>
+                    <div class="inheritance-demo-node is-disabled">
+                      <span class="step-index">下级</span>
+                      <strong>恢复上级下载</strong>
+                      <small>超出上级授权范围</small>
+                      <span class="tag tag-warning">被平台拦截</span>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <aside class="permission-rules" aria-labelledby="rulesTitle">
+                <h2 id="rulesTitle"><svg aria-hidden="true"><use href="#icon-shield"></use></svg>权限铁律</h2>
+                <ol class="rule-list">
+                  <li>没有授权即不可见，所有鉴权在服务端完成。</li>
+                  <li>检索、摘要、引用、预览、图谱和导出均须过滤。</li>
+                  <li>新知识默认仅创建者与指定范围可见，按最小权限授权。</li>
+                  <li>高密级、跨公司访问与批量导出必须进入审批流程。</li>
+                  <li>任何授权、收权与密级变更均须留痕。</li>
+                  <li>权限解释不得泄露无权内容的标题或存在性。</li>
+                </ol>
+              </aside>
+            </div>
+          </div>
+
+          <section id="permissionPanelMatrix" class="surface matrix-panel" role="tabpanel" aria-labelledby="tabMatrix" data-permission-panel="matrix" hidden>
+            <div class="table-toolbar">
+              <div>
+                <span class="panel-kicker">角色只决定操作能力</span>
+                <h2 id="matrixTitle">角色能力矩阵</h2>
+              </div>
+              <span class="matrix-role"><svg width="13" height="13" aria-hidden="true"><use href="#icon-shield"></use></svg>当前角色：集团知识管理员</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <caption class="sr-only">不同角色在浏览、检索、上传、审核和权限管理上的能力矩阵</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">能力</th>
+                    <th scope="col">普通员工</th>
+                    <th scope="col">知识专员</th>
+                    <th scope="col">审核员</th>
+                    <th scope="col">业务专家</th>
+                    <th scope="col">组织管理员</th>
+                    <th scope="col">集团管理员</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>浏览与检索</td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                  </tr>
+                  <tr>
+                    <td>上传知识</td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state partial">按范围</span></td>
+                    <td><span class="permission-state partial">按范围</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                  </tr>
+                  <tr>
+                    <td>审核发布</td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state partial">提交</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state partial">专业校核</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                  </tr>
+                  <tr>
+                    <td>授权与收权</td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state partial">本组织</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                  </tr>
+                  <tr>
+                    <td>审计查看</td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state partial">审核记录</span></td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state partial">本组织</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                  </tr>
+                  <tr>
+                    <td>应用 API 调用</td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state partial">工具授权</span></td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state deny">禁止</span></td>
+                    <td><span class="permission-state partial">Scope</span></td>
+                    <td><span class="permission-state allow"><svg aria-hidden="true"><use href="#icon-check"></use></svg>允许</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="permissionPanelApproval" class="permission-approval-panel" role="tabpanel" aria-labelledby="tabApproval" data-permission-panel="approval" hidden>
+            <div class="permission-approval-grid">
+              <section class="surface approval-list-card" aria-labelledby="pendingApprovalTitle">
+                <div class="table-toolbar">
+                  <div>
+                    <span class="panel-kicker">需要审批的敏感授权</span>
+                    <h2 id="pendingApprovalTitle">待办审批</h2>
+                  </div>
+                  <span class="tag tag-warning">3 项待处理</span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <caption class="sr-only">待处理的权限分配审批</caption>
+                    <thead>
+                      <tr><th scope="col">申请人</th><th scope="col">授权对象</th><th scope="col">申请内容</th><th scope="col">触发规则</th><th scope="col">提交时间</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>周明远</td><td>电力股份安全部</td><td>跨公司查看</td><td><span class="tag tag-warning">跨公司</span></td><td>今天 13:28</td></tr>
+                      <tr><td>林书禾</td><td>应急预案项目组</td><td>批量导出</td><td><span class="tag tag-warning">敏感操作</span></td><td>今天 10:12</td></tr>
+                      <tr><td>系统管理员</td><td>供应链知识助手</td><td>新增 API Scope</td><td><span class="tag tag-warning">应用权限</span></td><td>昨天 17:46</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <aside class="surface audit-summary-card" aria-labelledby="auditSummaryTitle">
+                <div class="permission-panel-head">
+                  <div>
+                    <span class="panel-kicker">近 24 小时</span>
+                    <h2 id="auditSummaryTitle">审计概览</h2>
+                  </div>
+                  <svg class="audit-summary-icon" aria-hidden="true"><use href="#icon-history"></use></svg>
+                </div>
+                <div class="audit-stat"><span>授权变更</span><strong>28</strong></div>
+                <div class="audit-stat"><span>权限申请</span><strong>9</strong></div>
+                <div class="audit-stat"><span>越权尝试</span><strong>0</strong><span class="tag tag-success">正常</span></div>
+                <div class="audit-stat"><span>到期回收</span><strong>4</strong></div>
+                <button class="button button-secondary" type="button" data-permission-toast="审计日志已加载：操作人、对象、变更前后值与结果均可追溯">
+                  查看完整审计日志
+                  <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                </button>
+              </aside>
+            </div>
+
+            <section class="surface permission-log-card" aria-labelledby="logTitle">
+              <div class="table-toolbar">
+                <div>
+                  <span class="panel-kicker">不可篡改的操作留痕</span>
+                  <h2 id="logTitle">最近授权记录</h2>
+                </div>
+                <button class="button button-secondary" type="button" data-permission-toast="已导出最近 7 天的授权审计记录">
+                  <svg aria-hidden="true"><use href="#icon-download"></use></svg>
+                  导出记录
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <caption class="sr-only">最近授权操作及结果</caption>
+                  <thead><tr><th scope="col">时间</th><th scope="col">操作人</th><th scope="col">操作类型</th><th scope="col">授权对象</th><th scope="col">变更摘要</th><th scope="col">结果</th></tr></thead>
+                  <tbody>
+                    <tr><td>15:42</td><td>陈予安</td><td>新增授权</td><td>应急预案项目组</td><td>增加“下载”权限，有效期至 2026-12-31</td><td><span class="tag tag-success">成功</span></td></tr>
+                    <tr><td>14:18</td><td>陈予安</td><td>收紧权限</td><td>安全知识专员</td><td>移除“批量导出”，权限即时生效</td><td><span class="tag tag-success">成功</span></td></tr>
+                    <tr><td>11:03</td><td>系统任务</td><td>到期回收</td><td>外部应用 · app-legacy</td><td>授权到期，自动回收全部 Scope</td><td><span class="tag tag-success">成功</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer grant-drawer" id="grantDrawer" aria-hidden="true">
+    <button class="drawer-scrim" type="button" data-close-grant aria-label="关闭新增授权"></button>
+    <aside class="drawer-panel grant-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="grantDrawerTitle">
+      <div class="drawer-head grant-drawer-head">
+        <div>
+          <div class="topbar-kicker">Permission allocation</div>
+          <h2 id="grantDrawerTitle">新增知识空间授权</h2>
+          <p><span id="grantDrawerScope">安全生产知识空间</span> · 默认拒绝，按最小权限授权</p>
+        </div>
+        <button class="icon-button" type="button" data-close-grant aria-label="关闭">
+          <svg aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+
+      <form class="grant-form" id="grantForm" novalidate>
+        <div class="grant-stepper" aria-label="授权步骤">
+          <div class="grant-stepper-item is-active" data-grant-stepper="1"><span>1</span><strong>授权对象</strong></div>
+          <div class="grant-stepper-line" aria-hidden="true"></div>
+          <div class="grant-stepper-item" data-grant-stepper="2"><span>2</span><strong>权限配置</strong></div>
+          <div class="grant-stepper-line" aria-hidden="true"></div>
+          <div class="grant-stepper-item" data-grant-stepper="3"><span>3</span><strong>确认提交</strong></div>
+        </div>
+
+        <div class="grant-drawer-body">
+          <section class="grant-step" data-grant-step="1" aria-labelledby="grantObjectTitle">
+            <div class="grant-section-heading">
+              <span class="step-badge">01</span>
+              <div><h3 id="grantObjectTitle">选择授权对象</h3><p>可按组织、角色、个人、虚拟团队或应用身份授权。</p></div>
+            </div>
+
+            <div class="object-type-tabs" role="group" aria-label="授权对象类型">
+              <button class="object-type-tab is-active" type="button" data-grant-object-type="org">组织</button>
+              <button class="object-type-tab" type="button" data-grant-object-type="role">角色</button>
+              <button class="object-type-tab" type="button" data-grant-object-type="user">个人</button>
+              <button class="object-type-tab" type="button" data-grant-object-type="team">虚拟团队</button>
+              <button class="object-type-tab" type="button" data-grant-object-type="tag">标签</button>
+              <button class="object-type-tab" type="button" data-grant-object-type="app">应用身份</button>
+            </div>
+
+            <label class="form-label" for="grantObjectSearch">搜索可选对象 <span aria-hidden="true">*</span></label>
+            <div class="form-control-icon">
+              <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+              <input id="grantObjectSearch" type="search" placeholder="输入组织、人员、团队或应用名称">
+            </div>
+
+            <div class="grant-object-results" id="grantObjectResults" role="listbox" aria-label="可选授权对象">
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" data-grant-object data-object-type="org" data-object-name="安全监督部" data-object-meta="集团总部 · 42 人">
+                <span class="object-avatar object-org"><svg aria-hidden="true"><use href="#icon-building"></use></svg></span>
+                <span><strong>安全监督部</strong><small>集团总部 · 42 人</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" data-grant-object data-object-type="org" data-object-name="电力股份安全部" data-object-meta="浙江浙能电力股份有限公司 · 36 人">
+                <span class="object-avatar object-org"><svg aria-hidden="true"><use href="#icon-building"></use></svg></span>
+                <span><strong>电力股份安全部</strong><small>浙江浙能电力股份有限公司 · 36 人</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" data-grant-object data-object-type="org" data-object-name="财务共享中心" data-object-meta="集团总部 · 68 人">
+                <span class="object-avatar object-org"><svg aria-hidden="true"><use href="#icon-building"></use></svg></span>
+                <span><strong>财务共享中心</strong><small>集团总部 · 68 人</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="role" data-object-name="安全知识专员" data-object-meta="平台角色 · 18 人">
+                <span class="object-avatar object-role"><svg aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+                <span><strong>安全知识专员</strong><small>平台角色 · 18 人</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="role" data-object-name="审核员" data-object-meta="平台角色 · 24 人">
+                <span class="object-avatar object-role"><svg aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+                <span><strong>审核员</strong><small>平台角色 · 24 人</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="role" data-object-name="业务专家" data-object-meta="平台角色 · 86 人">
+                <span class="object-avatar object-role"><svg aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+                <span><strong>业务专家</strong><small>平台角色 · 86 人</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="user" data-object-name="林书禾" data-object-meta="安全监督部 · 知识专员">
+                <span class="object-avatar object-user">林</span>
+                <span><strong>林书禾</strong><small>安全监督部 · 知识专员</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="user" data-object-name="沈知远" data-object-meta="生产技术部 · 汽机专工">
+                <span class="object-avatar object-user">沈</span>
+                <span><strong>沈知远</strong><small>生产技术部 · 汽机专工</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="user" data-object-name="许嘉宁" data-object-meta="财务共享中心 · 审核员">
+                <span class="object-avatar object-user">许</span>
+                <span><strong>许嘉宁</strong><small>财务共享中心 · 审核员</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="team" data-object-name="应急预案项目组" data-object-meta="虚拟团队 · 16 人">
+                <span class="object-avatar object-team"><svg aria-hidden="true"><use href="#icon-team"></use></svg></span>
+                <span><strong>应急预案项目组</strong><small>虚拟团队 · 16 人</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="team" data-object-name="设备检修专家组" data-object-meta="虚拟团队 · 12 人">
+                <span class="object-avatar object-team"><svg aria-hidden="true"><use href="#icon-team"></use></svg></span>
+                <span><strong>设备检修专家组</strong><small>虚拟团队 · 12 人</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="tag" data-object-name="重要制度" data-object-meta="知识标签 · 328 条知识">
+                <span class="object-avatar object-tag"><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></span>
+                <span><strong>重要制度</strong><small>知识标签 · 328 条知识</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="tag" data-object-name="应急预案" data-object-meta="知识标签 · 126 条知识">
+                <span class="object-avatar object-tag"><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg></span>
+                <span><strong>应急预案</strong><small>知识标签 · 126 条知识</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="app" data-object-name="ERP 智能助手" data-object-meta="应用身份 · app-erp-ai">
+                <span class="object-avatar object-app"><svg aria-hidden="true"><use href="#icon-grid"></use></svg></span>
+                <span><strong>ERP 智能助手</strong><small>应用身份 · app-erp-ai</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+              <button class="grant-object-option" type="button" role="option" aria-selected="false" hidden data-grant-object data-object-type="app" data-object-name="供应链知识助手" data-object-meta="应用身份 · app-supply-chain">
+                <span class="object-avatar object-app"><svg aria-hidden="true"><use href="#icon-grid"></use></svg></span>
+                <span><strong>供应链知识助手</strong><small>应用身份 · app-supply-chain</small></span>
+                <span class="option-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+              </button>
+            </div>
+
+            <div class="selected-object-preview" id="selectedObjectPreview" hidden>
+              <span class="selected-object-icon"><svg aria-hidden="true"><use href="#icon-user"></use></svg></span>
+              <div><span>已选择授权对象</span><strong id="selectedObjectName">未选择</strong><small id="selectedObjectMeta">请选择一个对象</small></div>
+              <button class="text-link" type="button" data-clear-grant-object>重新选择</button>
+            </div>
+
+            <p class="form-error" id="grantStepOneError" role="alert" hidden>请先选择授权对象。</p>
+          </section>
+
+          <section class="grant-step" data-grant-step="2" aria-labelledby="grantPermissionTitle" hidden>
+            <div class="grant-section-heading">
+              <span class="step-badge">02</span>
+              <div><h3 id="grantPermissionTitle">配置权限与约束</h3><p>默认选中只读权限，敏感操作将触发审批。</p></div>
+            </div>
+
+            <fieldset class="grant-fieldset">
+              <legend>权限动作 <span aria-hidden="true">*</span></legend>
+              <div class="grant-permission-grid">
+                <label class="grant-permission-option"><input type="checkbox" name="grantPermission" value="查看" checked><span><strong>查看</strong><small>查看知识标题、摘要与详情</small></span></label>
+                <label class="grant-permission-option"><input type="checkbox" name="grantPermission" value="检索" checked><span><strong>检索</strong><small>在授权范围内执行检索</small></span></label>
+                <label class="grant-permission-option"><input type="checkbox" name="grantPermission" value="预览" checked><span><strong>在线预览</strong><small>阅读正文、表格与媒体</small></span></label>
+                <label class="grant-permission-option"><input type="checkbox" name="grantPermission" value="媒体播放"><span><strong>媒体播放</strong><small>短时鉴权播放，禁止涉密内容终端缓存</small></span></label>
+                <label class="grant-permission-option"><input type="checkbox" name="grantPermission" value="下载"><span><strong>下载</strong><small>下载允许下载的原文件</small></span></label>
+                <label class="grant-permission-option sensitive"><input type="checkbox" name="grantPermission" value="导出"><span><strong>批量导出 <em>需审批</em></strong><small>导出结果集或元数据清单</small></span></label>
+                <label class="grant-permission-option sensitive"><input type="checkbox" name="grantPermission" value="管理"><span><strong>内容管理 <em>需审核角色</em></strong><small>维护知识、目录与发布状态</small></span></label>
+              </div>
+            </fieldset>
+
+            <div class="grant-form-grid">
+              <div>
+                <label class="form-label" for="grantValidFrom">生效日期</label>
+                <input class="form-control" id="grantValidFrom" type="date" value="2026-11-14">
+              </div>
+              <div>
+                <label class="form-label" for="grantValidUntil">失效日期</label>
+                <input class="form-control" id="grantValidUntil" type="date" value="2027-11-14">
+                <p class="form-helper">到期后自动回收授权，不保留隐性权限。</p>
+              </div>
+            </div>
+
+            <div class="grant-form-grid grant-form-grid-three">
+              <div>
+                <label class="form-label" for="grantSecurityLevel">密级上限</label>
+                <select class="form-control" id="grantSecurityLevel">
+                  <option value="公开">公开</option>
+                  <option value="内部" selected>内部</option>
+                  <option value="受控">受控（需审批）</option>
+                  <option value="秘密">秘密（需审批）</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="grantClassification">分类分级</label>
+                <select class="form-control" id="grantClassification">
+                  <option value="一般数据" selected>一般数据</option>
+                  <option value="重要数据">重要数据</option>
+                  <option value="核心数据">核心数据</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="grantInheritanceMode">继承策略</label>
+                <select class="form-control" id="grantInheritanceMode">
+                  <option value="含下级">继承上级并含下级</option>
+                  <option value="仅本空间">仅当前空间</option>
+                  <option value="不继承">不继承上级</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="grant-check-row">
+              <input id="grantCrossCompany" type="checkbox">
+              <span><strong>允许跨公司访问</strong><small>该选项超过默认组织范围，提交后将进入多级审批。</small></span>
+            </label>
+
+            <div class="grant-purpose-field">
+              <label class="form-label" for="grantPurpose">授权用途或变更原因 <span aria-hidden="true">*</span></label>
+              <textarea class="form-control" id="grantPurpose" rows="3" placeholder="例如：支持应急预案项目组开展年度演练材料协同"></textarea>
+              <p class="form-helper">该说明将写入审计日志，并随审批任务展示。</p>
+            </div>
+
+            <div class="least-privilege-note">
+              <svg aria-hidden="true"><use href="#icon-info"></use></svg>
+              <p><strong>最小权限提示</strong>当前默认仅开放查看、检索和在线预览。下载、导出与管理能力需要明确选择并记录用途。</p>
+            </div>
+            <p class="form-error" id="grantStepTwoError" role="alert" hidden>请至少选择一项权限动作。</p>
+          </section>
+
+          <section class="grant-step" data-grant-step="3" aria-labelledby="grantReviewTitle" hidden>
+            <div class="grant-section-heading">
+              <span class="step-badge">03</span>
+              <div><h3 id="grantReviewTitle">确认授权内容</h3><p>提交前请核对对象、权限和生效范围。</p></div>
+            </div>
+
+            <div class="grant-review-card">
+              <dl class="grant-review-list">
+                <div><dt>知识范围</dt><dd id="reviewScope">安全生产知识空间</dd></div>
+                <div><dt>授权对象</dt><dd id="reviewObject">未选择</dd></div>
+                <div><dt>权限动作</dt><dd id="reviewPermissions">查看、检索、在线预览</dd></div>
+                <div><dt>密级上限</dt><dd id="reviewSecurity">内部</dd></div>
+                <div><dt>分类分级</dt><dd id="reviewClassification">一般数据</dd></div>
+                <div><dt>继承策略</dt><dd id="reviewInheritance">继承上级并含下级</dd></div>
+                <div><dt>有效期</dt><dd id="reviewValidity">2026-11-14 至 2027-11-14</dd></div>
+                <div><dt>授权用途</dt><dd id="reviewPurpose">未填写</dd></div>
+                <div><dt>生效方式</dt><dd id="reviewDecision">直接生效</dd></div>
+              </dl>
+            </div>
+
+            <div class="grant-validation-card" id="grantValidationCard">
+              <header>
+                <span class="validation-icon"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+                <div><strong id="grantValidationTitle">授权检查通过</strong><span id="grantValidationHint">权限未突破上级范围，可直接生效。</span></div>
+              </header>
+              <ul id="grantValidationList">
+                <li>组织与密级约束已取交集</li>
+                <li>下级权限未突破上级授权</li>
+                <li>授权变更将写入审计日志</li>
+              </ul>
+            </div>
+
+            <label class="grant-check-row grant-confirm-row">
+              <input id="grantConfirm" type="checkbox">
+              <span><strong>我已核对授权范围与有效期限</strong><small>提交后授权内容将按当前策略立即生效或进入审批。</small></span>
+            </label>
+            <p class="form-error" id="grantStepThreeError" role="alert" hidden>请确认已核对授权内容。</p>
+          </section>
+        </div>
+
+        <div class="grant-drawer-footer">
+          <button class="button button-ghost" type="button" data-close-grant>取消</button>
+          <div class="grant-footer-actions">
+            <button class="button button-secondary" type="button" id="grantBack" hidden>
+              <svg aria-hidden="true"><use href="#icon-chevron-right" style="transform:rotate(180deg)"></use></svg>
+              上一步
+            </button>
+            <button class="button button-primary" type="button" id="grantNext">下一步</button>
+            <button class="button button-primary" type="submit" id="grantSubmit" hidden>提交授权</button>
+          </div>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <div class="drawer" id="prototypeNotes" aria-hidden="true">
+    <button class="drawer-scrim" type="button" data-close-notes aria-label="关闭原型说明"></button>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+      <div class="drawer-head">
+        <div>
+          <div class="topbar-kicker">Prototype Notes</div>
+          <h2 id="notesTitle">第一阶段原型说明</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-notes aria-label="关闭">
+          <svg aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <h3>建设范围</h3>
+        <p>本原型对应第一阶段“打基础”：统一知识门户与目录、统一身份与组织、分级权限底座、基础检索与在线预览。</p>
+
+        <h3>页面映射</h3>
+        <ul class="scope-list">
+          <li><strong>P101</strong><span>首页：搜索入口、智能推荐、最新发布、快捷入口、角色化布局。</span></li>
+          <li><strong>P102</strong><span>知识目录：五级目录树、节点信息、知识列表、筛选排序和详情预览。</span></li>
+          <li><strong>P401</strong><span>统一检索：关键词检索、多维筛选、权限过滤和结果来源标识。</span></li>
+          <li><strong>P402</strong><span>知识预览：正文阅读、元数据、版本、有效性和权限说明。</span></li>
+          <li><strong>P801</strong><span>身份与组织：域账号、多级组织和成员同步状态。</span></li>
+          <li><strong>P802</strong><span>权限中心：知识空间授权、权限动作、继承收缩、密级与有效期、审批审计和角色矩阵。</span></li>
+        </ul>
+
+        <h3>关键交互</h3>
+        <ul>
+          <li>通过左侧导航切换六个页面，支持浏览器前进与后退。</li>
+          <li>首页搜索、快捷搜索与顶部搜索均可进入统一检索页。</li>
+          <li>目录节点可展开或收起，点击节点更新面包屑、标题和知识数量。</li>
+          <li>知识标题可进入预览页；收藏按钮会切换状态并给出反馈。</li>
+          <li>权限分配支持切换知识空间、筛选授权对象，并通过三步流程新增或编辑授权。</li>
+          <li>敏感权限、跨公司访问或高密级授权会在确认步骤提示审批，并写入授权结果。</li>
+          <li>支持浅色/深色主题、移动端侧栏和键盘快捷键 Ctrl/Cmd + K。</li>
+        </ul>
+
+        <h3>设计原则</h3>
+        <ul>
+          <li>可信优先：权限、来源、版本和有效性在关键位置持续可见。</li>
+          <li>内容优先：减少装饰性元素，用信息层级和留白强化阅读效率。</li>
+          <li>一致反馈：所有交互具备悬停、焦点、按下和结果反馈状态。</li>
+          <li>渐进增强：无图片依赖、离线可用，并尊重减少动态效果设置。</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg aria-hidden="true"><use href="#icon-check"></use></svg>
+    <span id="toastText">操作已完成</span>
+  </div>
+
+  <script src="assets/app.js" defer></script>
+  <script src="assets/permission.js" defer></script>
+</body>
+</html>

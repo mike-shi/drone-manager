@@ -1,0 +1,34 @@
+<div class="doc-page-head">
+  <div>
+    <h1 class="doc-title">通知中心</h1>
+    <p class="doc-desc">审核结果与系统提醒集中在这里查看。</p>
+  </div>
+  <div class="doc-actions">
+    <button class="doc-btn doc-btn--secondary" type="button" (click)="readAll()"><svg aria-hidden="true"><use href="#kb-icon-check"></use></svg>全部标为已读</button>
+  </div>
+</div>
+
+<div class="doc-card">
+  <div class="doc-card-head" style="display:block;padding:0">
+    <div class="doc-tabs" role="tablist" aria-label="通知类型">
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'all'" (click)="setFilter('all')">全部 {{ notes.length }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'unread'" (click)="setFilter('unread')">未读 {{ unread }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'review'" (click)="setFilter('review')">审核结果</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'system'" (click)="setFilter('system')">系统</button>
+    </div>
+  </div>
+  <div>
+    <div class="doc-note-item" *ngFor="let note of filtered" [class.is-unread]="note.unread" role="button" tabindex="0" (click)="read(note)" (keydown.enter)="read(note)">
+      <span class="doc-note-icon" [ngClass]="'doc-note-icon--' + note.kind">
+        <svg aria-hidden="true"><use [attr.href]="'#kb-icon-' + note.icon"></use></svg>
+      </span>
+      <div>
+        <div class="doc-note-title">{{ note.title }}</div>
+        <div class="doc-note-desc">{{ note.desc }}</div>
+      </div>
+      <span class="doc-note-time">{{ note.time }}</span>
+      <span *ngIf="note.unread" class="doc-note-dot"></span>
+    </div>
+    <div *ngIf="!filtered.length" class="doc-empty">暂无通知，审核结果会显示在这里</div>
+  </div>
+</div>

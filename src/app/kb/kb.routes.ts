@@ -38,6 +38,36 @@ export const KB_ROUTES: Routes = [
         title: '权限中心 · 集团知识中心',
         loadComponent: () => import('./pages/permission/permission.component').then((m) => m.PermissionComponent),
       },
+      {
+        path: 'documents',
+        title: '我的文档 · 集团知识中心',
+        loadComponent: () => import('./pages/documents/documents.component').then((m) => m.DocumentsComponent),
+      },
+      {
+        path: 'documents/upload',
+        title: '上传文档 · 集团知识中心',
+        loadComponent: () => import('./pages/upload/upload.component').then((m) => m.UploadComponent),
+      },
+      {
+        path: 'documents/edit/:id',
+        title: '编辑文档 · 集团知识中心',
+        loadComponent: () => import('./pages/edit/edit.component').then((m) => m.EditComponent),
+      },
+      {
+        path: 'review',
+        title: '审核中心 · 集团知识中心',
+        loadComponent: () => import('./pages/review/review.component').then((m) => m.ReviewComponent),
+      },
+      {
+        path: 'review/:id',
+        title: '审核详情 · 集团知识中心',
+        loadComponent: () => import('./pages/review-detail/review-detail.component').then((m) => m.ReviewDetailComponent),
+      },
+      {
+        path: 'notifications',
+        title: '通知中心 · 集团知识中心',
+        loadComponent: () => import('./pages/notifications/notifications.component').then((m) => m.NotificationsComponent),
+      },
       { path: '**', redirectTo: 'home' },
     ],
   },

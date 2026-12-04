@@ -16,12 +16,12 @@
 
   <div class="search-page-meta">
     <div class="search-meta-left">
-      <span>找到 <strong>{{ resultCount }}</strong> 条与“<strong>{{ keyword }}</strong>”相关的结果</span>
+      <span>找到 <strong>{{ total }}</strong> 条与“<strong>{{ keyword }}</strong>”相关的结果</span>
       <span class="tag tag-success"><svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>已按权限过滤</span>
       <span class="tag">用时 0.82 秒</span>
     </div>
     <label class="sr-only" for="searchSort">结果排序</label>
-    <select class="select-control" id="searchSort" [(ngModel)]="sortBy" name="sortBy">
+    <select class="select-control" id="searchSort" [(ngModel)]="sortBy" name="sortBy" (ngModelChange)="onSortChange()">
       <option>按相关度</option>
       <option>按更新时间</option>
       <option>按权威等级</option>
@@ -67,7 +67,7 @@
               <svg aria-hidden="true"><use href="#kb-icon-bookmark"></use></svg>
             </button>
           </div>
-          <p class="result-snippet" [innerHTML]="highlight(item.snippet, item.keyword)"></p>
+          <p class="result-snippet" [innerHTML]="serverHtml(item.snippet)"></p>
           <div class="meta-line">
             <span><svg aria-hidden="true"><use href="#kb-icon-building"></use></svg>{{ item.dept }}</span>
             <span><svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg>{{ item.updated }}</span>

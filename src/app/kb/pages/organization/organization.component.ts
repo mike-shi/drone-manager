@@ -1,8 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs';
 import { KbUiService } from '../../shared/kb-ui.service';
-import { ORG_NODES, ORG_MEMBERS, OrgNode } from '../../data/kb-mock.data';
+import { KbApiService, Metric } from '../../data/kb-api.service';
+import type { OrgNode, Member } from '../../data/kb-mock.data';
 
 @Component({
   selector: 'app-kb-organization',
@@ -10,21 +13,39 @@ import { ORG_NODES, ORG_MEMBERS, OrgNode } from '../../data/kb-mock.data';
   imports: [CommonModule, FormsModule],
   templateUrl: './organization.component.html',
 })
-export class OrganizationComponent {
+export class OrganizationComponent implements OnInit {
   readonly ui = inject(KbUiService);
+  private readonly api = inject(KbApiService);
 
-  readonly nodes = ORG_NODES;
-  readonly members = ORG_MEMBERS;
-  readonly metrics = [
-    { label: '已同步组织', value: '1,286', note: '同步正常' },
-    { label: '组织成员', value: '29,807', note: '覆盖 4 家二级单位' },
-    { label: '虚拟团队', value: '186', note: '12 个本月新增' },
-    { label: '待处理异常', value: '3', note: '需管理员确认' },
-  ];
+  nodes: OrgNode[] = [];
+  members: Member[] = [];
+  metrics: Metric[] = [];
 
   searchText = '';
-  selectedTitle = '浙江能源股份有限公司';
-  activeNode: OrgNode = this.nodes[1];
+  selectedTitle = '';
+  activeNode: OrgNode = {
+    title: '加载中…', level: 1, count: '0', icon: 'building',
+    code: '—', leader: '—', parent: '—',
+  };
+
+  ngOnInit(): void {
+    forkJoin({
+      nodes: this.api.getOrgNodes().pipe(catchError(() => of([] as OrgNode[]))),
+      members: this.api.getOrgMembers().pipe(
+        catchError(() => of({ items: [] as Member[], total: 0, page: 1, pageSize: 20 })),
+      ),
+      metrics: this.api.getOrgMetrics().pipe(catchError(() => of([] as Metric[]))),
+    }).subscribe({
+      next: ({ nodes, members, metrics }) => {
+        this.nodes = nodes;
+        this.members = members.items;
+        this.metrics = metrics;
+        this.activeNode = nodes[1] ?? nodes[0] ?? this.activeNode;
+        this.selectedTitle = this.activeNode.title;
+        if (!nodes.length) this.ui.showToast('组织数据加载失败，请稍后刷新重试');
+      },
+    });
+  }
 
   get filteredNodes(): OrgNode[] {
     const keyword = this.searchText.trim();
@@ -37,7 +58,13 @@ export class OrganizationComponent {
   }
 
   sync(): void {
-    this.ui.showToast('本次组织同步已完成，耗时 18 秒');
+    this.api.syncOrg().subscribe({
+      next: (res) => {
+        this.ui.showToast(`本次组织同步已完成（${res.synced} 个节点），耗时 ${res.time}`);
+        this.api.getOrgMetrics().subscribe({ next: (metrics) => { this.metrics = metrics; } });
+      },
+      error: (err: Error) => this.ui.showToast(err.message),
+    });
   }
 
   editOrg(): void {

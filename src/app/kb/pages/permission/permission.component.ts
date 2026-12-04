@@ -1,14 +1,27 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs';
 import { KbUiService } from '../../shared/kb-ui.service';
-import {
-  APPROVAL_ITEMS, AUDIT_LOGS, GRANT_FILTERS, GRANT_ITEMS, GRANT_SCOPES,
-  MATRIX_ROLES, MATRIX_ROWS, PERMISSION_RULES, RULE_DIMENSIONS,
-  GrantItem, GrantScope,
-} from '../../data/kb-mock.data';
+import { KbApiService, RuleDimension, ApprovalItem, AuditLog, MatrixRow } from '../../data/kb-api.service';
+import { KbAuthService } from '../../data/kb-auth.service';
+import type { GrantItem, GrantScope } from '../../data/kb-mock.data';
 
 type PermissionTab = 'allocation' | 'rules' | 'matrix' | 'approval';
+
+const EMPTY_SCOPE: GrantScope = { title: '加载中…', code: '—', count: '0', icon: 'folder' };
+
+interface PermissionData {
+  scopes: GrantScope[];
+  grantFilters: { label: string; value: string }[];
+  ruleDimensions: RuleDimension[];
+  permissionRules: string[];
+  matrixRoles: string[];
+  matrixRows: MatrixRow[];
+  approvalItems: ApprovalItem[];
+  auditLogs: AuditLog[];
+}
 
 @Component({
   selector: 'app-kb-permission',
@@ -16,8 +29,10 @@ type PermissionTab = 'allocation' | 'rules' | 'matrix' | 'approval';
   imports: [CommonModule, FormsModule],
   templateUrl: './permission.component.html',
 })
-export class PermissionComponent {
+export class PermissionComponent implements OnInit {
   readonly ui = inject(KbUiService);
+  private readonly api = inject(KbApiService);
+  private readonly auth = inject(KbAuthService);
 
   readonly tabs: { key: PermissionTab; label: string; icon: string }[] = [
     { key: 'allocation', label: '权限分配', icon: 'shield' },
@@ -26,21 +41,21 @@ export class PermissionComponent {
     { key: 'approval', label: '审批与审计', icon: 'history' },
   ];
 
-  readonly scopes: GrantScope[] = GRANT_SCOPES;
-  readonly grantFilters = GRANT_FILTERS;
-  readonly ruleDimensions = RULE_DIMENSIONS;
-  readonly permissionRules = PERMISSION_RULES;
-  readonly matrixRoles = MATRIX_ROLES;
-  readonly matrixRows = MATRIX_ROWS;
-  readonly approvalItems = APPROVAL_ITEMS;
-  readonly auditLogs = AUDIT_LOGS;
+  scopes: GrantScope[] = [];
+  grantFilters: { label: string; value: string }[] = [];
+  ruleDimensions: RuleDimension[] = [];
+  permissionRules: string[] = [];
+  matrixRoles: string[] = [];
+  matrixRows: MatrixRow[] = [];
+  approvalItems: ApprovalItem[] = [];
+  auditLogs: AuditLog[] = [];
 
   activeTab: PermissionTab = 'allocation';
-  activeScope: GrantScope = GRANT_SCOPES.find((s) => s.active) ?? GRANT_SCOPES[0];
+  activeScope: GrantScope = EMPTY_SCOPE;
   activeGrantFilter = 'all';
   grantSearch = '';
   scopeSearch = '';
-  grants: GrantItem[] = [...GRANT_ITEMS];
+  grants: GrantItem[] = [];
 
   // 新增授权抽屉
   grantDrawerOpen = false;
@@ -51,12 +66,38 @@ export class PermissionComponent {
 
   readonly actionOptions = ['查看', '检索', '预览', '下载', '管理', '获取片段'];
 
+  ngOnInit(): void {
+    forkJoin({
+      scopes: this.api.getScopes().pipe(catchError(() => of([] as GrantScope[]))),
+      grantFilters: this.api.getGrantFilters().pipe(catchError(() => of([] as { label: string; value: string }[]))),
+      ruleDimensions: this.api.getRuleDimensions().pipe(catchError(() => of([] as RuleDimension[]))),
+      permissionRules: this.api.getPermissionRules().pipe(catchError(() => of([] as string[]))),
+      matrixRoles: this.api.getRoles().pipe(catchError(() => of([] as string[]))),
+      matrixRows: this.api.getMatrix().pipe(catchError(() => of([] as MatrixRow[]))),
+      approvalItems: this.api.getApprovals().pipe(catchError(() => of([] as ApprovalItem[]))),
+      auditLogs: this.api.getAuditLogs().pipe(catchError(() => of([] as AuditLog[]))),
+    }).subscribe((data: PermissionData) => {
+      this.scopes = data.scopes;
+      this.grantFilters = data.grantFilters;
+      this.ruleDimensions = data.ruleDimensions;
+      this.permissionRules = data.permissionRules;
+      this.matrixRoles = data.matrixRoles;
+      this.matrixRows = data.matrixRows;
+      this.approvalItems = data.approvalItems;
+      this.auditLogs = data.auditLogs;
+      this.activeScope = data.scopes.find((s) => s.active) ?? data.scopes[0] ?? EMPTY_SCOPE;
+      if (!this.scopes.length) this.ui.showToast('权限数据加载失败，请稍后刷新重试');
+    });
+    this.loadGrants();
+  }
+
   switchTab(tab: PermissionTab): void {
     this.activeTab = tab;
   }
 
   selectScope(scope: GrantScope): void {
     this.activeScope = scope;
+    this.loadGrants(scope.code);
     this.ui.showToast(`已切换至「${scope.title}」，授权列表已按该范围刷新`);
   }
 
@@ -79,11 +120,18 @@ export class PermissionComponent {
   }
 
   refreshGrants(): void {
+    this.loadGrants(this.activeScope.code === EMPTY_SCOPE.code ? undefined : this.activeScope.code);
     this.ui.showToast('授权列表已刷新，当前没有权限冲突');
   }
 
   simulate(): void {
-    this.ui.showToast('权限模拟器已载入：当前可模拟组织、角色与密级组合后的可见范围');
+    const user = this.auth.getNickname() || '林书禾';
+    this.api.simulate(user, '集团差旅费用管理办法（2026 版）').subscribe({
+      next: (result) => {
+        this.ui.showToast(result.allowed ? `模拟通过：${result.reason}` : `模拟拒绝：${result.reason}`);
+      },
+      error: (err: Error) => this.ui.showToast(err.message),
+    });
   }
 
   openGrantDrawer(): void {
@@ -101,28 +149,22 @@ export class PermissionComponent {
   }
 
   submitGrant(): void {
-    const labelMap: Record<string, string> = { org: '组织', role: '角色', user: '个人', team: '团队', app: '应用' };
-    const type = this.objectType;
-    this.grants = [
-      {
-        name: `新增${labelMap[type]}授权`,
-        sub: `${this.activeScope.title} · 新建`,
-        type,
-        typeLabel: labelMap[type],
-        icon: type === 'org' ? 'building' : type === 'role' ? 'shield' : type === 'team' ? 'team' : type === 'app' ? 'grid' : '',
-        avatarCls: `object-${type === 'team' ? 'team' : type === 'app' ? 'app' : type}`,
-        actions: [...this.grantActions],
-        clearance: this.grantClearance,
-        clearanceCls: 'tag-warning',
-        inherit: '不继承',
-        expiry: this.grantExpiry,
-        status: '生效中',
-        statusCls: 'tag-success',
+    this.api.createGrant({
+      name: '新增组织授权',
+      sub: `${this.activeScope.title} · 新建`,
+      type: this.objectType,
+      actions: [...this.grantActions],
+      clearance: this.grantClearance,
+      expiry: this.grantExpiry,
+    }).subscribe({
+      next: (grant) => {
+        this.grants = [grant, ...this.grants];
+        this.grantDrawerOpen = false;
+        this.ui.showToast(`已在「${this.activeScope.title}」新增授权「${grant.name}」，权限即时生效`);
+        this.reloadAuditLogs();
       },
-      ...this.grants,
-    ];
-    this.grantDrawerOpen = false;
-    this.ui.showToast(`已在「${this.activeScope.title}」新增授权，权限即时生效`);
+      error: (err: Error) => this.ui.showToast(err.message),
+    });
   }
 
   editGrant(item: GrantItem): void {
@@ -130,14 +172,33 @@ export class PermissionComponent {
   }
 
   revokeGrant(item: GrantItem): void {
-    this.ui.showToast(`已发起收回「${item.name}」授权申请，需审批后生效`);
+    this.api.removeGrant(item.name).subscribe({
+      next: () => {
+        this.grants = this.grants.filter((g) => g.name !== item.name);
+        this.ui.showToast(`已收回「${item.name}」授权，权限即时生效`);
+        this.reloadAuditLogs();
+      },
+      error: (err: Error) => this.ui.showToast(err.message),
+    });
   }
 
   viewAudit(): void {
+    this.switchTab('approval');
     this.ui.showToast('审计日志已加载：操作人、对象、变更前后值与结果均可追溯');
   }
 
   exportAudit(): void {
     this.ui.showToast('已导出最近 7 天的授权审计记录');
+  }
+
+  private loadGrants(scopeId?: string): void {
+    this.api.getGrants({ scopeId }).subscribe({
+      next: (items) => { this.grants = items; },
+      error: (err: Error) => this.ui.showToast(err.message),
+    });
+  }
+
+  private reloadAuditLogs(): void {
+    this.api.getAuditLogs().subscribe({ next: (logs) => { this.auditLogs = logs; } });
   }
 }

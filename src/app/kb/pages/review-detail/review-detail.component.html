@@ -1,0 +1,105 @@
+<div class="doc-page-head">
+  <div>
+    <button class="doc-back" type="button" (click)="back()"><svg aria-hidden="true" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8"><use href="#kb-icon-chevron-right"></use></svg>返回审核中心</button>
+    <h1 class="doc-title">审核文档</h1>
+    <p class="doc-desc">{{ task?.title || '加载中…' }} · {{ task?.type }} · 草稿 {{ task?.versionTo }}</p>
+  </div>
+  <div class="doc-actions">
+    <button class="doc-btn doc-btn--danger" type="button" (click)="openReject()"><svg aria-hidden="true"><use href="#kb-icon-x"></use></svg>驳回</button>
+    <button class="doc-btn doc-btn--success" type="button" (click)="openApprove()"><svg aria-hidden="true"><use href="#kb-icon-check"></use></svg>通过审核</button>
+  </div>
+</div>
+
+<div class="doc-split" style="grid-template-columns:minmax(0,1fr) 360px">
+  <div class="doc-card">
+    <div class="doc-card-head">
+      <h2 class="doc-card-title">提交内容 · 草稿 {{ task?.versionTo }}</h2>
+      <label class="doc-toggle"><input type="checkbox" [(ngModel)]="showDiff">显示变更对比</label>
+    </div>
+    <div class="doc-preview" [innerHTML]="previewHtml"></div>
+    <div class="doc-card-body" style="border-top:1px solid var(--kb-border)">
+      <details>
+        <summary style="cursor:pointer;font-size:13px;font-weight:600">查看线上版本 {{ task?.versionFrom }}（只读）</summary>
+        <div class="doc-preview doc-preview--compact" style="margin-top:12px" [innerHTML]="task?.onlineHtml || ''"></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="doc-grid">
+    <div class="doc-card">
+      <div class="doc-card-head"><h2 class="doc-card-title">申请信息</h2><span class="doc-badge badge-pending">待审核</span></div>
+      <div class="doc-card-body">
+        <dl class="doc-meta-list">
+          <div><dt>提交人</dt><dd>{{ task?.submitter }} · {{ task?.submitterOrg }}</dd></div>
+          <div><dt>变更类型</dt><dd>{{ task?.type }}</dd></div>
+          <div><dt>版本</dt><dd class="doc-mono">{{ task?.versionFrom }} → {{ task?.versionTo }}</dd></div>
+          <div><dt>提交时间</dt><dd>{{ task?.submittedAt }}</dd></div>
+          <div><dt>密级</dt><dd>{{ doc?.clearance || '内部' }}</dd></div>
+          <div><dt>附件</dt><dd>{{ doc?.attachments.length || 0 }} 个</dd></div>
+        </dl>
+        <div style="margin-top:16px">
+          <div class="doc-label" style="margin-bottom:6px">变更说明</div>
+          <div class="doc-notice doc-notice--info" style="margin:0">
+            <svg aria-hidden="true"><use href="#kb-icon-info"></use></svg>
+            <div>{{ task?.changeReason }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-card">
+      <div class="doc-card-head"><h2 class="doc-card-title">审核检查项</h2><span style="font-size:12px;color:var(--kb-text-tertiary)">{{ checkedCount }} / {{ task?.checklist.length || 0 }} 已确认</span></div>
+      <div class="doc-card-body">
+        <label class="doc-check-row" *ngFor="let check of task?.checklist; let i = index">
+          <input type="checkbox" [checked]="check.checked" (change)="toggleCheck(i)">{{ check.label }}
+        </label>
+        <div class="doc-notice doc-notice--warning" style="margin-top:14px;margin-bottom:0">
+          <svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>
+          <div>请确认数值变更与制度原文一致后再通过。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-card">
+      <div class="doc-card-head"><h2 class="doc-card-title">审核意见</h2></div>
+      <div class="doc-card-body">
+        <div class="doc-field">
+          <label class="doc-label" for="reviewComment">意见（通过时可留空，驳回时必填）</label>
+          <textarea class="doc-textarea" id="reviewComment" [(ngModel)]="comment" placeholder="填写审核意见，驳回时作者会收到通知"></textarea>
+        </div>
+        <p style="font-size:11px;color:var(--kb-text-tertiary);margin:10px 0 0">通过后线上版本将从 {{ task?.versionFrom }} 更新为 {{ task?.versionTo }}，并通知提交人。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-modal-backdrop" *ngIf="modal" role="presentation">
+  <div class="doc-modal" role="dialog" aria-modal="true" [attr.aria-label]="modal === 'approve' ? '通过审核' : '驳回申请'">
+    <div class="doc-modal-head">
+      <h2>{{ modal === 'approve' ? '通过审核' : '驳回申请' }}</h2>
+      <button class="doc-link" type="button" (click)="closeModal()">关闭</button>
+    </div>
+    <div class="doc-modal-body">
+      <div *ngIf="modal === 'approve'" class="doc-notice doc-notice--success" style="margin:0">
+        <svg aria-hidden="true"><use href="#kb-icon-check"></use></svg>
+        <div>通过后草稿内容将发布到知识库。若为修改文档，线上版本会从 {{ task?.versionFrom }} 更新为 {{ task?.versionTo }}。</div>
+      </div>
+      <div *ngIf="modal === 'reject'">
+        <div class="doc-notice doc-notice--danger">
+          <svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>
+          <div>驳回后内容不会发布。作者会收到通知，并可修改后重新提交。</div>
+        </div>
+        <div class="doc-field" style="margin-top:16px" [class.is-invalid]="rejectInvalid">
+          <label class="doc-label" for="rejectReason">驳回原因<span class="doc-req">*</span></label>
+          <textarea class="doc-textarea" id="rejectReason" [(ngModel)]="rejectReason" placeholder="请写明需要修改的内容与依据"></textarea>
+          <div class="doc-error">请填写驳回原因</div>
+        </div>
+      </div>
+    </div>
+    <div class="doc-modal-foot">
+      <button class="doc-btn doc-btn--secondary" type="button" (click)="closeModal()">取消</button>
+      <button *ngIf="modal === 'approve'" class="doc-btn doc-btn--success" type="button" (click)="confirmApprove()">确认通过</button>
+      <button *ngIf="modal === 'reject'" class="doc-btn doc-btn--danger-solid" type="button" (click)="confirmReject()">确认驳回</button>
+    </div>
+  </div>
+</div>

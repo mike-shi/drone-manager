@@ -1,12 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs';
 import { KbUiService } from '../../shared/kb-ui.service';
-import {
-  DIRECTORY_NODES, DIRECTORY_ITEMS, DIRECTORY_FILTERS,
-  DirectoryNode, DirectoryItem,
-} from '../../data/kb-mock.data';
+import { KbApiService } from '../../data/kb-api.service';
+import type { DirectoryNode, DirectoryItem } from '../../data/kb-mock.data';
 
 interface VisibleNode { node: DirectoryNode; depth: number; }
 
@@ -16,13 +16,15 @@ interface VisibleNode { node: DirectoryNode; depth: number; }
   imports: [CommonModule, FormsModule],
   templateUrl: './directory.component.html',
 })
-export class DirectoryComponent {
+export class DirectoryComponent implements OnInit {
   readonly ui = inject(KbUiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly api = inject(KbApiService);
 
-  readonly nodes: DirectoryNode[] = DIRECTORY_NODES.map((n) => ({ ...n }));
-  readonly items = DIRECTORY_ITEMS;
-  readonly filters = DIRECTORY_FILTERS;
+  nodes: DirectoryNode[] = [];
+  items: DirectoryItem[] = [];
+  filters: string[] = [];
 
   filterText = '';
   activeKind = '全部';
@@ -30,8 +32,27 @@ export class DirectoryComponent {
   selectedId = 'root';
   favorites = new Set<string>();
 
+  ngOnInit(): void {
+    forkJoin({
+      nodes: this.api.getDirectoryNodes().pipe(catchError(() => of([] as DirectoryNode[]))),
+      items: this.api.getDirectoryItems().pipe(catchError(() => of([] as DirectoryItem[]))),
+      filters: this.api.getDirectoryFilters().pipe(catchError(() => of([] as string[]))),
+    }).subscribe({
+      next: ({ nodes, items, filters }) => {
+        this.nodes = nodes.map((n) => ({ ...n }));
+        this.items = items;
+        this.filters = filters;
+        if (!nodes.length) this.ui.showToast('目录数据加载失败，请稍后刷新重试');
+        const q = this.route.snapshot.queryParamMap.get('q');
+        if (q && filters.includes(q)) this.activeKind = q;
+      },
+    });
+  }
+
   get selectedNode(): DirectoryNode {
-    return this.nodes.find((n) => n.id === this.selectedId) ?? this.nodes[0];
+    return this.nodes.find((n) => n.id === this.selectedId) ?? this.nodes[0] ?? {
+      id: 'root', parentId: null, title: '全部知识', count: '0', crumb: '首页 / 知识目录',
+    };
   }
 
   get visibleNodes(): VisibleNode[] {
@@ -39,14 +60,12 @@ export class DirectoryComponent {
     const keyword = this.filterText.trim();
 
     if (keyword) {
-      // 筛选模式：扁平展示所有命中节点（忽略折叠状态与层级）
       for (const node of this.nodes) {
         if (node.title.includes(keyword)) result.push({ node, depth: 0 });
       }
       return result;
     }
 
-    // 目录模式：按层级递归，折叠节点不展开子节点
     const walk = (parentId: string | null, depth: number): void => {
       for (const node of this.nodes.filter((n) => n.parentId === parentId)) {
         result.push({ node, depth });
@@ -82,6 +101,10 @@ export class DirectoryComponent {
 
   setFilter(kind: string): void {
     this.activeKind = kind;
+    this.api.getDirectoryItems(kind).subscribe({
+      next: (items) => { this.items = items; },
+      error: (err: Error) => this.ui.showToast(err.message),
+    });
   }
 
   toggleFavorite(id: string): void {

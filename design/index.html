@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知识库文档审核 · 交互原型</title>
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/layout.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <!-- SVG icon sprite: no emoji icons anywhere in the prototype -->
+  <svg class="svg-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z"/><path d="M9 21v-7h6v7"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6m2 9a6 6 0 0 0-2-4.5"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 12h5l2 3h4l2-3h5"/><path d="M4 5h16l1 7v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6l1-7Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h10a5 5 0 0 1 5 5"/><path d="m16 21 4-4-4-4"/><path d="M20 17H10a5 5 0 0 1-5-5"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M20 11.5 12 19a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 0 1 0 8H7V4Zm0 8h7a4 4 0 0 1 0 8H7v-8Z"/></symbol>
+    <symbol id="i-italic" viewBox="0 0 24 24"><path d="M14 4h6M4 20h6M15 4 9 20"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
+    <symbol id="i-heading" viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h2"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5"/><path d="M4 18v2h16v-2"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7"/><path d="M3 18v-5h5"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="sidebar__brand">
+        <span class="sidebar__logo"><svg><use href="#i-logo"></use></svg></span>
+        <div>
+          <div class="sidebar__title">知识库平台</div>
+          <div class="sidebar__subtitle">文档与审核工作台</div>
+        </div>
+      </div>
+
+      <div class="sidebar__scroll">
+        <div class="sidebar__group">
+          <div class="sidebar__group-label">知识库</div>
+          <button class="nav-item" data-external="首页"><svg><use href="#i-home"></use></svg><span class="nav-item__label">首页</span></button>
+          <button class="nav-item" data-external="检索"><svg><use href="#i-search"></use></svg><span class="nav-item__label">检索中心</span></button>
+          <button class="nav-item" data-external="目录"><svg><use href="#i-folder"></use></svg><span class="nav-item__label">目录浏览</span></button>
+          <button class="nav-item" data-external="预览"><svg><use href="#i-eye"></use></svg><span class="nav-item__label">文档预览</span></button>
+        </div>
+
+        <div class="sidebar__group">
+          <div class="sidebar__group-label">我的工作台</div>
+          <button class="nav-item is-active" data-page="documents"><svg><use href="#i-file"></use></svg><span class="nav-item__label">我的文档</span></button>
+          <button class="nav-item" data-page="upload"><svg><use href="#i-upload"></use></svg><span class="nav-item__label">上传文档</span></button>
+          <button class="nav-item" data-page="notifications"><svg><use href="#i-inbox"></use></svg><span class="nav-item__label">通知中心</span><span class="nav-item__count" id="navUnread">2</span></button>
+        </div>
+
+        <div class="sidebar__group admin-only" hidden>
+          <div class="sidebar__group-label">管理</div>
+          <button class="nav-item" data-page="review"><svg><use href="#i-shield"></use></svg><span class="nav-item__label">审核中心</span><span class="nav-item__count" id="navPending">4</span></button>
+          <button class="nav-item" data-external="权限中心"><svg><use href="#i-check-circle"></use></svg><span class="nav-item__label">权限中心</span></button>
+          <button class="nav-item" data-external="身份组织"><svg><use href="#i-users"></use></svg><span class="nav-item__label">身份组织</span></button>
+        </div>
+      </div>
+
+      <div class="sidebar__foot">
+        <div class="sidebar__hint">
+          <strong>原型说明</strong>
+          点击右上角可切换「普通用户 / 管理员」，体验不同角色可见的页面。
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar__crumb">知识库 / <strong id="crumb">我的文档</strong></div>
+        <div class="topbar__search">
+          <svg><use href="#i-search"></use></svg>
+          <input type="search" placeholder="搜索文档、分类或标签" aria-label="全局搜索">
+        </div>
+        <div class="topbar__actions">
+          <div class="role-switch" role="group" aria-label="角色切换">
+            <button type="button" class="is-active" data-role="user">普通用户</button>
+            <button type="button" data-role="admin">管理员</button>
+          </div>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg><use href="#i-sun"></use></svg></button>
+          <button class="icon-btn" id="bellBtn" type="button" aria-label="打开通知" aria-expanded="false"><svg><use href="#i-bell"></use></svg><span class="icon-btn__dot" id="bellDot">2</span></button>
+          <span class="avatar" id="avatar" title="当前用户">林</span>
+        </div>
+      </header>
+
+      <main class="content" id="main">
+        <!-- 我的文档 -->
+        <section class="page" id="page-documents" data-page-panel="documents">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">我的文档</h1>
+              <p class="page-desc">管理你上传的内容与审核进度。审核通过前，内容不会对外公开。</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn--secondary" type="button" data-page="upload"><svg><use href="#i-plus"></use></svg>新建空白文档</button>
+              <button class="btn btn--primary" type="button" data-page="upload"><svg><use href="#i-upload"></use></svg>上传文档</button>
+            </div>
+          </div>
+
+          <div class="notice notice--info" style="margin-bottom:20px">
+            <svg><use href="#i-info"></use></svg>
+            <div><strong>可见性规则：</strong>新增文档在审核通过后才进入知识库；已发布文档的修改稿在审核期间，读者看到的仍是线上版本 v3。驳回后可修改并重新提交。</div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-card__label"><svg style="width:16px;height:16px"><use href="#i-clock"></use></svg>待审核</div><div class="stat-card__value" id="statPending">3</div><div class="stat-card__meta">其中 1 份已等待超过 24 小时</div></div>
+            <div class="stat-card"><div class="stat-card__label"><svg style="width:16px;height:16px"><use href="#i-check-circle"></use></svg>已发布</div><div class="stat-card__value">12</div><div class="stat-card__meta">最近 30 天更新 5 份</div></div>
+            <div class="stat-card"><div class="stat-card__label"><svg style="width:16px;height:16px"><use href="#i-alert"></use></svg>被驳回</div><div class="stat-card__value" id="statRejected">1</div><div class="stat-card__meta">查看驳回原因后重新提交</div></div>
+            <div class="stat-card"><div class="stat-card__label"><svg><use href="#i-edit"></use></svg>草稿</div><div class="stat-card__value">2</div><div class="stat-card__meta">未提交审核，仅自己可见</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card__head" style="display:block;padding:0">
+              <div class="tabs" role="tablist" aria-label="文档状态">
+                <button class="tab is-active" type="button" data-filter="all" role="tab" aria-selected="true">全部 <span class="tab-count">8</span></button>
+                <button class="tab" type="button" data-filter="draft" role="tab" aria-selected="false">草稿 <span class="tab-count">2</span></button>
+                <button class="tab" type="button" data-filter="pending" role="tab" aria-selected="false">待审核 <span class="tab-count" id="tabPending">3</span></button>
+                <button class="tab" type="button" data-filter="published" role="tab" aria-selected="false">已发布 <span class="tab-count">2</span></button>
+                <button class="tab" type="button" data-filter="rejected" role="tab" aria-selected="false">被驳回 <span class="tab-count" id="tabRejected">1</span></button>
+              </div>
+            </div>
+            <div class="toolbar">
+              <div class="toolbar__search"><svg><use href="#i-search"></use></svg><input type="search" id="docSearch" placeholder="搜索文档标题" aria-label="搜索我的文档"></div>
+              <select class="select" style="width:150px" aria-label="按分类筛选"><option>全部分类</option><option>制度规范</option><option>技术方案</option><option>操作手册</option></select>
+              <select class="select" style="width:150px" aria-label="排序方式"><option>最近更新</option><option>创建时间</option><option>标题</option></select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>文档</th><th>分类 / 类型</th><th>版本</th><th>状态</th><th>更新人 / 时间</th><th style="text-align:right">操作</th></tr></thead>
+                <tbody id="docRows"></tbody>
+              </table>
+            </div>
+            <div class="pagination"><span>共 <strong id="docTotal">8</strong> 条记录</span><div><button class="btn btn--sm btn--secondary" type="button" disabled>上一页</button> <button class="btn btn--sm btn--secondary" type="button" disabled>下一页</button></div></div>
+          </div>
+        </section>
+
+        <!-- 上传文档 -->
+        <section class="page" id="page-upload" data-page-panel="upload" hidden>
+          <div class="page-head">
+            <div>
+              <button class="link-btn" type="button" data-page="documents" style="padding-left:0"><svg style="display:inline;width:15px;height:15px;vertical-align:-3px"><use href="#i-chevron-left"></use></svg>返回我的文档</button>
+              <h1 class="page-title">上传文档</h1>
+              <p class="page-desc">上传原始文件并填写元信息，提交后进入管理员审核队列。</p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="stepper" aria-label="上传流程">
+              <div class="step is-active" id="step1"><span class="step__num">1</span>上传文件</div><div class="step__line"></div>
+              <div class="step" id="step2"><span class="step__num">2</span>填写信息</div><div class="step__line"></div>
+              <div class="step" id="step3"><span class="step__num">3</span>提交审核</div>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="grid">
+              <div class="card">
+                <div class="card__head"><h2 class="card__title"><svg style="display:inline;width:17px;height:17px;vertical-align:-3px"><use href="#i-upload"></use></svg> 上传文件</h2><span style="font-size:12px;color:var(--text-tertiary)">单个文件 ≤ 100 MB</span></div>
+                <div class="card__body">
+                  <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="选择或拖入文件">
+                    <svg><use href="#i-upload"></use></svg>
+                    <strong>点击选择文件，或拖拽到这里</strong>
+                    <span>支持 PDF / Word / Markdown / Excel，可一次上传多个</span>
+                  </div>
+                  <div id="fileList" style="margin-top:16px">
+                    <div class="file-row">
+                      <span class="file-row__icon"><svg><use href="#i-file"></use></svg></span>
+                      <div><div class="file-row__name">低空空域管理规范_2026.pdf</div><div class="file-row__meta">PDF · 4.2 MB · 上传完成</div></div>
+                      <button class="link-btn link-btn--danger file-row__action" type="button" data-remove-file>移除</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="notice notice--info">
+                <svg><use href="#i-info"></use></svg>
+                <div>上传的是<strong>原始附件</strong>。正文将在下一步的在线编辑器中撰写；审核通过后，附件与正文一起发布。</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card__head"><h2 class="card__title">文档信息</h2></div>
+              <div class="card__body">
+                <div class="form-grid">
+                  <div class="field form-grid--full" id="f-title">
+                    <label class="field__label" for="upTitle">文档标题<span class="req">*</span></label>
+                    <input class="input" id="upTitle" placeholder="例如：低空空域管理规范（2026 版）" autocomplete="off">
+                    <div class="field__hint">标题将用于检索与目录展示</div>
+                    <div class="field__error" id="upTitle-error">请输入文档标题</div>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="upCat">所属分类<span class="req">*</span></label>
+                    <select class="select" id="upCat"><option value="">请选择分类</option><option>制度规范</option><option>技术方案</option><option>操作手册</option></select>
+                    <div class="field__error">请选择所属分类</div>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="upLevel">密级<span class="req">*</span></label>
+                    <select class="select" id="upLevel"><option>公开</option><option>内部</option><option>机密</option></select>
+                  </div>
+                  <div class="field form-grid--full">
+                    <label class="field__label" for="upSummary">摘要</label>
+                    <textarea class="textarea" id="upSummary" placeholder="用 1-2 句话说明文档内容，便于检索命中"></textarea>
+                    <div class="field__hint">建议 40-120 字，不填时将从正文自动截取</div>
+                  </div>
+                  <div class="field form-grid--full">
+                    <label class="field__label" for="upTags">标签</label>
+                    <input class="input" id="upTags" placeholder="用逗号分隔，例如：空域,规范,2026">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+            <button class="btn btn--secondary" type="button" data-draft>保存草稿</button>
+            <button class="btn btn--primary" type="button" data-submit-doc><svg><use href="#i-shield"></use></svg>提交审核</button>
+          </div>
+        </section>
+
+        <!-- 编辑文档 -->
+        <section class="page" id="page-edit" data-page-panel="edit" hidden>
+          <div class="page-head">
+            <div>
+              <button class="link-btn" type="button" data-page="documents" style="padding-left:0"><svg style="display:inline;width:15px;height:15px;vertical-align:-3px"><use href="#i-chevron-left"></use></svg>返回我的文档</button>
+              <h1 class="page-title">编辑文档</h1>
+              <p class="page-desc">低空空域管理规范（2026 版） · <span class="badge badge--pending">编辑中 · 草稿 v4</span></p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn--secondary" type="button" data-preview><svg><use href="#i-eye"></use></svg>预览</button>
+              <button class="btn btn--secondary" type="button" data-draft>保存草稿</button>
+              <button class="btn btn--primary" type="button" data-submit-doc><svg><use href="#i-shield"></use></svg>提交审核</button>
+            </div>
+          </div>
+
+          <div class="notice notice--warning" style="margin-bottom:20px">
+            <svg><use href="#i-alert"></use></svg>
+            <div><strong>线上版本仍为 v3。</strong>你正在编辑的 v4 草稿提交后，读者不会立即看到变化；管理员审核通过后才会替换线上内容。</div>
+          </div>
+
+          <div class="split">
+            <div class="card">
+              <div class="card__head">
+                <h2 class="card__title">正文编辑</h2>
+                <span style="font-size:12px;color:var(--text-tertiary)">最后自动保存：2 分钟前</span>
+              </div>
+              <div class="editor-toolbar" role="toolbar" aria-label="文本格式">
+                <button type="button" data-cmd="bold" aria-label="加粗"><svg><use href="#i-bold"></use></svg></button>
+                <button type="button" data-cmd="italic" aria-label="斜体"><svg><use href="#i-italic"></use></svg></button>
+                <button type="button" data-cmd="formatBlock:h2" aria-label="二级标题"><svg><use href="#i-heading"></use></svg></button>
+                <button type="button" data-cmd="insertUnorderedList" aria-label="项目符号列表"><svg><use href="#i-list"></use></svg></button>
+                <button type="button" data-cmd="createLink" aria-label="插入链接"><svg><use href="#i-link"></use></svg></button>
+                <span class="editor-toolbar__sep"></span>
+                <button type="button" data-cmd="undo" aria-label="撤销"><svg><use href="#i-undo"></use></svg></button>
+                <button type="button" data-cmd="redo" aria-label="重做"><svg><use href="#i-redo"></use></svg></button>
+              </div>
+              <article class="editor" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="文档正文">
+                <h2>第一章 总则</h2>
+                <p>为规范低空空域的使用与管理，保障飞行安全与运行效率，依据相关管理规定，结合本平台实际情况，制定本规范。</p>
+                <p>本规范适用于本平台内所有涉及低空空域申请、审批、监控与数据归档的业务活动。</p>
+                <h2>第二章 空域分类</h2>
+                <p>空域按照运行风险与管理要求划分为管制空域、监视空域与报告空域三类。各类空域的准入条件与审批流程见附录 A。</p>
+                <ul><li>管制空域：需提前 24 小时提交飞行计划；</li><li>监视空域：需实时报送飞行动态；</li><li>报告空域：事后备案即可。</li></ul>
+                <p id="newParagraph">（在此继续补充 2026 版新增条款……）</p>
+              </article>
+              <div class="card__body" style="border-top:1px solid var(--border)">
+                <div class="field" id="f-reason">
+                  <label class="field__label" for="editReason">变更说明<span class="req">*</span></label>
+                  <textarea class="textarea" id="editReason" placeholder="请说明本次修改了什么、为什么修改，便于管理员快速审核"></textarea>
+                  <div class="field__hint">审核人员会看到这段说明，建议写明章节与改动依据</div>
+                  <div class="field__error">请填写变更说明</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="card">
+                <div class="card__head"><h2 class="card__title">文档信息</h2></div>
+                <div class="card__body">
+                  <div class="form-grid">
+                    <div class="field form-grid--full"><label class="field__label" for="edTitle">标题</label><input class="input" id="edTitle" value="低空空域管理规范（2026 版）"></div>
+                    <div class="field"><label class="field__label" for="edCat">分类</label><select class="select" id="edCat"><option>制度规范</option><option>技术方案</option><option>操作手册</option></select></div>
+                    <div class="field"><label class="field__label" for="edLevel">密级</label><select class="select" id="edLevel"><option>内部</option><option>公开</option><option>机密</option></select></div>
+                    <div class="field form-grid--full"><label class="field__label" for="edTags">标签</label><input class="input" id="edTags" value="空域, 规范, 2026"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card__head"><h2 class="card__title"><svg style="display:inline;width:17px;height:17px;vertical-align:-3px"><use href="#i-paperclip"></use></svg> 附件（2）</h2><button class="link-btn" type="button" id="addAttach">添加</button></div>
+                <div class="card__body">
+                  <div class="file-row"><span class="file-row__icon"><svg><use href="#i-file"></use></svg></span><div><div class="file-row__name">空域分类附录A.pdf</div><div class="file-row__meta">1.8 MB · v2</div></div><button class="link-btn file-row__action" type="button">替换</button></div>
+                  <div class="file-row"><span class="file-row__icon"><svg><use href="#i-file"></use></svg></span><div><div class="file-row__name">审批流程图.xlsx</div><div class="file-row__meta">320 KB · v1</div></div><button class="link-btn link-btn--danger file-row__action" type="button">移除</button></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card__head"><h2 class="card__title"><svg style="display:inline;width:17px;height:17px;vertical-align:-3px"><use href="#i-history"></use></svg> 版本记录</h2></div>
+                <div class="card__body">
+                  <ol class="timeline">
+                    <li><span class="timeline__dot timeline__dot--pending"></span><div><strong>草稿 v4</strong><div class="timeline__meta">编辑中 · 未提交</div></div></li>
+                    <li><span class="timeline__dot timeline__dot--published"></span><div><strong>线上版本 v3</strong><div class="timeline__meta">2026-11-28 · 管理员审核通过</div></div></li>
+                    <li><span class="timeline__dot"></span><div><strong>v2</strong><div class="timeline__meta">2026-10-12 · 审核通过</div></div></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 审核中心 -->
+        <section class="page" id="page-review" data-page-panel="review" hidden>
+          <div class="page-head">
+            <div><h1 class="page-title">审核中心</h1><p class="page-desc">处理用户提交的新增与修改申请。审核通过后内容才会对外发布。</p></div>
+            <div class="page-actions"><button class="btn btn--secondary" type="button" id="reviewGuide"><svg><use href="#i-info"></use></svg>审核规范</button></div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-card__label"><svg style="width:16px;height:16px"><use href="#i-clock"></use></svg>待我审核</div><div class="stat-card__value" id="statReviewPending">4</div><div class="stat-card__meta">按提交时间排序</div></div>
+            <div class="stat-card"><div class="stat-card__label"><svg style="width:16px;height:16px"><use href="#i-check-circle"></use></svg>今日已处理</div><div class="stat-card__value">8</div><div class="stat-card__meta">通过 7 · 驳回 1</div></div>
+            <div class="stat-card"><div class="stat-card__label"><svg style="width:16px;height:16px"><use href="#i-history"></use></svg>平均时长</div><div class="stat-card__value">3.2<small style="font-size:13px"> 小时</small></div><div class="stat-card__meta">近 7 日</div></div>
+            <div class="stat-card"><div class="stat-card__label"><svg style="width:16px;height:16px"><use href="#i-alert"></use></svg>超时提醒</div><div class="stat-card__value">1</div><div class="stat-card__meta">超过 24 小时未处理</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card__head" style="display:block;padding:0">
+              <div class="tabs" role="tablist" aria-label="审核状态">
+                <button class="tab is-active" type="button" data-review-filter="pending">待审核 <span class="tab-count" id="reviewTabPending">4</span></button>
+                <button class="tab" type="button" data-review-filter="approved">已通过 <span class="tab-count">6</span></button>
+                <button class="tab" type="button" data-review-filter="rejected">已驳回 <span class="tab-count">2</span></button>
+                <button class="tab" type="button" data-review-filter="all">全部 <span class="tab-count">12</span></button>
+              </div>
+            </div>
+            <div class="toolbar"><div class="toolbar__search"><svg><use href="#i-search"></use></svg><input type="search" placeholder="搜索标题或提交人" aria-label="搜索审核任务"></div><select class="select" style="width:150px" aria-label="筛选变更类型"><option>全部类型</option><option>新增文档</option><option>修改文档</option></select></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>文档</th><th>提交人</th><th>变更类型</th><th>提交时间</th><th>等待时长</th><th style="text-align:right">操作</th></tr></thead>
+                <tbody id="reviewRows"></tbody>
+              </table>
+            </div>
+            <div class="pagination"><span>共 <strong id="reviewTotal">4</strong> 条待处理任务</span><div><button class="btn btn--sm btn--secondary" type="button" disabled>上一页</button> <button class="btn btn--sm btn--secondary" type="button" disabled>下一页</button></div></div>
+          </div>
+        </section>
+
+        <!-- 审核详情 -->
+        <section class="page" id="page-review-detail" data-page-panel="review-detail" hidden>
+          <div class="page-head">
+            <div>
+              <button class="link-btn" type="button" data-page="review" style="padding-left:0"><svg style="display:inline;width:15px;height:15px;vertical-align:-3px"><use href="#i-chevron-left"></use></svg>返回审核中心</button>
+              <h1 class="page-title">审核文档</h1>
+              <p class="page-desc" id="reviewDetailDesc">低空空域管理规范（2026 版） · 修改文档 · 草稿 v4</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn--danger" type="button" id="rejectBtn"><svg><use href="#i-x"></use></svg>驳回</button>
+              <button class="btn btn--success" type="button" id="approveBtn"><svg><use href="#i-check"></use></svg>通过审核</button>
+            </div>
+          </div>
+
+          <div class="split" style="grid-template-columns:minmax(0,1fr) 360px">
+            <div class="card">
+              <div class="card__head">
+                <h2 class="card__title">提交内容 · 草稿 v4</h2>
+                <label class="toggle"><input type="checkbox" id="diffToggle">显示变更对比</label>
+              </div>
+              <div class="doc-preview" id="docPreview">
+                <h2>第一章 总则</h2>
+                <p>为规范低空空域的使用与管理，保障飞行安全与运行效率，依据相关管理规定，结合本平台实际情况，制定本规范。</p>
+                <p>本规范适用于本平台内所有涉及低空空域申请、审批、监控与数据归档的业务活动。</p>
+                <h2>第二章 空域分类</h2>
+                <p>空域按照运行风险与管理要求划分为管制空域、监视空域与报告空域三类。各类空域的准入条件与审批流程见附录 A。</p>
+                <ul><li>管制空域：需提前 <span class="diff-add">12 小时</span><span class="diff-del">24 小时</span>提交飞行计划；</li><li>监视空域：需实时报送飞行动态；</li><li>报告空域：事后备案即可。</li></ul>
+                <h2 class="diff-add">第三章 数据留存</h2>
+                <p class="diff-add">飞行计划与审批记录应至少留存 3 年，涉密数据按密级管理要求单独归档。</p>
+              </div>
+              <div class="card__body" style="border-top:1px solid var(--border)">
+                <details><summary style="cursor:pointer;font-size:13px;font-weight:600">查看线上版本 v3（只读）</summary><div class="doc-preview doc-preview--compact" style="margin-top:12px"><p>管制空域：需提前 24 小时提交飞行计划；</p><p>第二章为空域分类，未包含数据留存章节。</p></div></details>
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="card">
+                <div class="card__head"><h2 class="card__title">申请信息</h2><span class="badge badge--pending">待审核</span></div>
+                <div class="card__body">
+                  <dl class="meta-list">
+                    <div><dt>提交人</dt><dd>林晓 · 空域管理部</dd></div>
+                    <div><dt>变更类型</dt><dd>修改已发布文档</dd></div>
+                    <div><dt>版本</dt><dd><span class="mono">v3 → v4</span></dd></div>
+                    <div><dt>提交时间</dt><dd>2026-12-04 09:20</dd></div>
+                    <div><dt>密级</dt><dd>内部</dd></div>
+                    <div><dt>附件</dt><dd>2 个（含 1 个新增）</dd></div>
+                  </dl>
+                  <div style="margin-top:16px"><div class="field__label" style="margin-bottom:6px">变更说明</div><div class="notice notice--info"><svg><use href="#i-info"></use></svg><div>按 2026 版空域管理要求，将管制空域计划提交时限由 24 小时调整为 12 小时，并新增数据留存章节。</div></div></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card__head"><h2 class="card__title">审核检查项</h2><span style="font-size:12px;color:var(--text-tertiary)">0 / 4 已确认</span></div>
+                <div class="card__body">
+                  <label class="check-row"><input type="checkbox" class="review-check">内容完整、无错别字</label>
+                  <label class="check-row"><input type="checkbox" class="review-check">密级标注正确</label>
+                  <label class="check-row"><input type="checkbox" class="review-check">引用与附件可访问</label>
+                  <label class="check-row"><input type="checkbox" class="review-check">符合知识库发布规范</label>
+                  <div class="notice notice--warning" style="margin-top:14px"><svg><use href="#i-alert"></use></svg><div>有一处时限数值变更，请确认与制度原文一致后再通过。</div></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card__head"><h2 class="card__title">审核意见</h2></div>
+                <div class="card__body">
+                  <div class="field"><label class="field__label" for="reviewComment">意见（通过时可留空，驳回时必填）</label><textarea class="textarea" id="reviewComment" placeholder="填写审核意见，驳回时作者会收到通知"></textarea></div>
+                  <p style="font-size:11px;color:var(--text-tertiary);margin:10px 0 0">通过后线上版本将从 v3 更新为 v4，并通知提交人。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 通知中心 -->
+        <section class="page" id="page-notifications" data-page-panel="notifications" hidden>
+          <div class="page-head">
+            <div><h1 class="page-title">通知中心</h1><p class="page-desc">审核结果与系统提醒集中在这里查看。</p></div>
+            <div class="page-actions"><button class="btn btn--secondary" type="button" id="readAll"><svg><use href="#i-check"></use></svg>全部标为已读</button></div>
+          </div>
+          <div class="card">
+            <div class="card__head" style="display:block;padding:0">
+              <div class="tabs" role="tablist" aria-label="通知类型">
+                <button class="tab is-active" type="button" data-note-filter="all">全部</button>
+                <button class="tab" type="button" data-note-filter="unread">未读 <span class="tab-count" id="noteUnread">2</span></button>
+                <button class="tab" type="button" data-note-filter="review">审核结果</button>
+                <button class="tab" type="button" data-note-filter="system">系统</button>
+              </div>
+            </div>
+            <div id="noteList" class="note-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Topbar notification popover -->
+  <div class="popover" id="bellPopover" hidden>
+    <div class="popover__head"><strong>通知</strong><button class="link-btn" type="button" data-page="notifications">查看全部</button></div>
+    <div id="popoverNotes"></div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite" aria-atomic="false"></div>
+  <div id="modalRoot"></div>
+</body>
+</html>

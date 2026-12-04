@@ -20,10 +20,10 @@ const routes: Routes = [
   { path: 'kb', loadChildren: () => import('./kb/kb.routes').then((m) => m.KB_ROUTES) },
   { path: 'ai-asset',
     loadChildren: () => import('./asset-ai/asset-ai.module').then( m => m.AssetAiModule)},
-  { path: 'scene', component: SceneComponent },
-  { path: 'trajectory', component: TrajectoryComponent },
-  { path: 'infrastructure', component: InfrastructureComponent },
-  { path: '**', redirectTo: 'scene' },
+  // { path: 'scene', component: SceneComponent },
+  // { path: 'trajectory', component: TrajectoryComponent },
+  // { path: 'infrastructure', component: InfrastructureComponent },
+  { path: '**', redirectTo: 'kb' },
 ];
 
 @NgModule({
