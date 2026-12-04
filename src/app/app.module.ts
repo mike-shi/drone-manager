@@ -12,7 +12,8 @@ import { zh_CN } from 'ng-zorro-antd/i18n';
 import { registerLocaleData } from '@angular/common';
 import zh from '@angular/common/locales/zh';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { AuthInterceptor } from './kb/interceptors/auth.interceptor';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 registerLocaleData(zh);
@@ -21,7 +22,8 @@ registerLocaleData(zh);
   declarations: [AppComponent, SceneComponent, TrajectoryComponent, InfrastructureComponent],
   imports: [BrowserModule, AppRoutingModule, SharedModule, FormsModule, HttpClientModule, BrowserAnimationsModule],
   providers: [
-    { provide: NZ_I18N, useValue: zh_CN }
+    { provide: NZ_I18N, useValue: zh_CN },
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
   ],
   bootstrap: [AppComponent],
 })
