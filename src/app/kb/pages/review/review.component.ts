@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { KbUiService } from '../../shared/kb-ui.service';
-import { KbDocumentMockService } from '../../data/kb-document-mock.service';
-import { KbReviewStats, KbReviewTask } from '../../data/kb-document-mock.data';
+import { KbDocumentService } from '../../data/kb-document.service';
+import { KbReviewStats, KbReviewTask } from '../../data/kb-document.types';
 
 @Component({
   selector: 'app-kb-review',
@@ -14,7 +14,7 @@ import { KbReviewStats, KbReviewTask } from '../../data/kb-document-mock.data';
 })
 export class ReviewComponent implements OnInit {
   readonly ui = inject(KbUiService);
-  readonly docs = inject(KbDocumentMockService);
+  readonly docs = inject(KbDocumentService);
   private readonly router = inject(Router);
 
   tasks: KbReviewTask[] = [];
@@ -26,14 +26,12 @@ export class ReviewComponent implements OnInit {
 
   ngOnInit(): void {
     if (!this.docs.isAdmin) {
-      this.ui.showToast('请使用管理员身份访问审核中心');
+      this.ui.showToast('当前账号不是管理员，无法访问审核中心');
       void this.router.navigate(['/kb/documents']);
       return;
     }
-    this.docs.getReviewTasks().subscribe((tasks) => {
-      this.tasks = tasks;
-      this.stats = this.docs.reviewStats;
-    });
+    this.docs.getReviewTasks().subscribe((tasks) => { this.tasks = tasks; });
+    this.docs.reviewStats$.subscribe((stats) => { this.stats = stats; });
   }
 
   get filtered(): KbReviewTask[] {

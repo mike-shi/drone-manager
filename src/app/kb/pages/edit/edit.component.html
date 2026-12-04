@@ -56,7 +56,8 @@
     <div class="doc-card">
       <div class="doc-card-head">
         <h2 class="doc-card-title"><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg>附件（{{ attachments.length }}）</h2>
-        <button class="doc-link" type="button" (click)="addAttachment()">添加</button>
+        <input #fileInput type="file" hidden accept=".pdf,.doc,.docx,.md,.xls,.xlsx" (change)="onFileSelected($event)">
+        <button class="doc-link" type="button" (click)="fileInput.click()">添加</button>
       </div>
       <div class="doc-card-body">
         <div class="doc-file-row" *ngFor="let file of attachments">

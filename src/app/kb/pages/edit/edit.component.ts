@@ -2,11 +2,15 @@ import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { concatMap } from 'rxjs';
 import { KbUiService } from '../../shared/kb-ui.service';
-import { KbDocumentMockService } from '../../data/kb-document-mock.service';
+import { KbDocumentService } from '../../data/kb-document.service';
 import {
-  KbAttachment, KbClearance, KbDocument, KbSubmitDto, KbVersionEvent, MOCK_ONLINE_HTML,
-} from '../../data/kb-document-mock.data';
+  KbAttachment, KbClearance, KbDocument, KbSubmitDto, KbVersionEvent,
+} from '../../data/kb-document.types';
+
+const ALLOWED_EXTS = ['PDF', 'DOC', 'DOCX', 'MD', 'XLS', 'XLSX'];
+const MAX_SIZE = 100 * 1024 * 1024;
 
 @Component({
   selector: 'app-kb-edit',
@@ -16,11 +20,9 @@ import {
 })
 export class EditComponent implements OnInit {
   readonly ui = inject(KbUiService);
-  readonly docs = inject(KbDocumentMockService);
+  readonly docs = inject(KbDocumentService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-
-  readonly onlineHtml = MOCK_ONLINE_HTML;
 
   @ViewChild('editor') editorRef?: ElementRef<HTMLElement>;
 
@@ -37,11 +39,16 @@ export class EditComponent implements OnInit {
   previewOpen = false;
   previewHtml = '';
   versions: KbVersionEvent[] = [];
+  loading = true;
 
   ngOnInit(): void {
-    this.id = this.route.snapshot.paramMap.get('id') || 'd1';
+    this.id = this.route.snapshot.paramMap.get('id') || '';
     this.docs.getDocument(this.id).subscribe((doc) => {
-      if (!doc) return;
+      this.loading = false;
+      if (!doc) {
+        this.ui.showToast('文档不存在或无权访问');
+        return;
+      }
       this.doc = doc;
       this.title = doc.title;
       this.category = doc.category;
@@ -49,7 +56,7 @@ export class EditComponent implements OnInit {
       this.tagsText = doc.tags.join(', ');
       this.bodyHtml = doc.bodyHtml;
       this.reason = doc.changeReason || '';
-      this.versions = this.docs.getVersions(doc.id);
+      this.docs.getVersions(doc.id).subscribe((versions) => { this.versions = versions; });
     });
   }
 
@@ -73,8 +80,9 @@ export class EditComponent implements OnInit {
   saveDraft(): void {
     if (!this.doc) return;
     this.syncBody();
-    this.docs.updateDraft(this.id, this.buildPatch());
-    this.ui.showToast('草稿已保存，仅自己可见');
+    this.docs.updateDraft(this.id, this.buildPatch()).subscribe(() => {
+      this.ui.showToast('草稿已保存，仅自己可见');
+    });
   }
 
   submit(): void {
@@ -85,10 +93,12 @@ export class EditComponent implements OnInit {
       this.ui.showToast('请填写变更说明后再提交');
       return;
     }
-    this.docs.updateDraft(this.id, this.buildPatch());
-    this.docs.submitDocument(this.id, this.reason.trim());
-    this.ui.showToast('已提交审核，等待管理员处理');
-    void this.router.navigate(['/kb/documents']);
+    this.docs.updateDraft(this.id, this.buildPatch()).pipe(
+      concatMap(() => this.docs.submitDocument(this.id, this.reason.trim())),
+    ).subscribe(() => {
+      this.ui.showToast('已提交审核，等待管理员处理');
+      void this.router.navigate(['/kb/documents']);
+    });
   }
 
   preview(): void {
@@ -101,18 +111,30 @@ export class EditComponent implements OnInit {
     this.previewOpen = false;
   }
 
-  addAttachment(): void {
+  onFileSelected(event: Event): void {
     if (!this.doc) return;
-    this.docs.addAttachment(this.id, {
-      id: `file-${Date.now()}`, name: '新建附件.pdf', ext: 'PDF', sizeMB: 1.2,
-      version: 'v1', addedAt: '刚刚',
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const ext = (file.name.split('.').pop() || '').toUpperCase();
+    if (!ALLOWED_EXTS.includes(ext)) {
+      this.ui.showToast(`不支持的格式：${file.name}`);
+      return;
+    }
+    if (file.size > MAX_SIZE) {
+      this.ui.showToast(`${file.name} 超过 100 MB，请拆分后重试`);
+      return;
+    }
+    this.docs.addAttachment(this.id, file).subscribe(() => {
+      this.ui.showToast('附件已上传');
     });
-    this.ui.showToast('附件已加入列表');
   }
 
   removeAttachment(file: KbAttachment): void {
-    this.docs.removeAttachment(this.id, file.id);
-    this.ui.showToast('附件已移除');
+    this.docs.removeAttachment(this.id, file.id).subscribe(() => {
+      this.ui.showToast('附件已移除');
+    });
   }
 
   goBack(): void {

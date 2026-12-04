@@ -1,9 +1,10 @@
-# 知识库文档上传 / 编辑 / 审核 Mock 接口文档
+# 知识库文档上传 / 编辑 / 审核 API 接入文档
 
-> **版本**：v1.0（第二阶段原型）  
-> **更新日期**：2026-12-04  
-> **数据源**：`src/app/kb/data/kb-document-mock.data.ts`、`src/app/kb/data/kb-document-mock.service.ts`  
-> **适用页面**：`/kb/documents` 我的文档 / `/kb/documents/upload` 上传文档 / `/kb/documents/edit/:id` 编辑文档 / `/kb/review` 审核中心 / `/kb/review/:id` 审核详情 / `/kb/notifications` 通知中心  
+> **版本**：v2.0（真实后端接入）
+> **更新日期**：2026-12-04
+> **前端服务**：`src/app/kb/data/kb-document.service.ts`（统一 HTTP 客户端、响应解包、JWT 注入、错误提示）
+> **后端实现**：`blog-serve/src/modules/kb/controllers/document.controller.ts`、`review.controller.ts`、`notification.controller.ts`
+> **适用页面**：`/kb/documents` 我的文档 / `/kb/documents/upload` 上传文档 / `/kb/documents/edit/:id` 编辑文档 / `/kb/review` 审核中心 / `/kb/review/:id` 审核详情 / `/kb/notifications` 通知中心
 > **设计稿**：`design/index.html`、`design/README.md`
 
 ---
@@ -12,14 +13,14 @@
 
 ### 1.1 接口类型
 
-本阶段所有业务数据由本地 Mock 服务提供，**不发起真实网络请求**。服务方法在内存里维护状态机，行为与文档中「建议端点」一致；后端实现后，可将 `KbDocumentMockService` 替换为 HTTP 服务。
+所有业务数据均由 NestJS 后端提供，前端不再使用本地 Mock 数据。`KbDocumentService` 用 `BehaviorSubject` 缓存列表/统计/通知，写操作成功后自动刷新相关缓存，页面只订阅服务 Observable。
 
 | 类型 | 数据源 | 是否发起网络请求 |
 |---|---|---|
-| 本地 Mock 接口 | `kb-document-mock.service.ts` + `kb-document-mock.data.ts` | 否 |
-| 真实 HTTP 接口（认证，沿用第一阶段） | `kb-auth.service.ts` | 是（经 `/api` 代理） |
+| 文档 / 审核 / 通知接口 | `kb-document.service.ts` → `GET/POST/PATCH/DELETE /api/kb/**` | 是 |
+| 认证接口（沿用第一阶段） | `kb-auth.service.ts` → `/api/user/login`、`/api/user/register` | 是 |
 
-> 建议端点统一走现有 `/api` 前缀。开发环境由 `proxy.conf.json` 代理，生产环境由 Nginx 反代到 NestJS 后端，浏览器直连会被 CORS 拦截。
+> 所有端点统一走现有 `/api` 前缀。开发环境由 `proxy.conf.json` 代理，生产环境由 Nginx 反代到同一后端，浏览器直连会被 CORS 拦截。
 
 ### 1.2 通用响应结构
 
@@ -39,15 +40,16 @@
 { "message": "Forbidden resource", "error": "Forbidden", "statusCode": 403 }
 ```
 
-Mock 服务方法直接返回业务数据，无外层包装。
+前端 `KbDocumentService` 统一解包 `data` 字段，页面收到的是业务数据；业务错误码与 HTTP 错误都会转成可读的 toast 提示。
 
 ### 1.3 鉴权与角色
 
 | 接口类别 | 要求 |
 |---|---|
-| 查询类（文档列表、详情、版本、通知） | 登录后可见；普通用户只能看自己的文档 |
-| 写操作（创建、更新、提交、撤回、审核、已读） | `Authorization: Bearer <JWT>` |
-| 审核类 `/kb/review/**` | 管理员角色；普通用户返回 403 |
+| 全部 `/api/kb/**` 端点（含文档列表、详情、版本、通知等 GET） | 后端 `AuthGuard('jwt')` 全局生效，必须携带 `Authorization: Bearer <JWT>`；`KbDocumentService` 已对所有请求统一注入 |
+| 写操作（创建、更新、提交、撤回、审核、已读） | 同上，且需有效 JWT |
+| 审核类 `/kb/review/**` | 额外通过 `AdminGuard` 校验管理员角色；普通用户返回 403 |
+| 数据归属 | 普通用户只能看/改自己的文档与通知；管理员可见全部文档 |
 
 ### 1.4 通用枚举
 
@@ -63,27 +65,27 @@ Mock 服务方法直接返回业务数据，无外层包装。
 
 ## 2. 接口总览
 
-| 编号 | 模块 | 接口名称 | 建议端点 | 消费页面 |
+| 编号 | 模块 | 接口名称 | 端点（后端已实现） | 前端服务方法 / 消费页面 |
 |---|---|---|---|---|
-| D-11 | 文档 | 我的文档列表 | `GET /api/kb/documents` | 我的文档 |
-| D-12 | 文档 | 文档统计卡 | `GET /api/kb/documents/stats` | 我的文档 |
-| D-13 | 文档 | 文档详情 | `GET /api/kb/documents/:id` | 我的文档 / 编辑 |
-| D-14 | 文档 | 创建草稿 | `POST /api/kb/documents` | 上传文档 |
-| D-15 | 文档 | 更新草稿 | `PATCH /api/kb/documents/:id` | 编辑文档 |
-| D-16 | 文档 | 提交审核 | `POST /api/kb/documents/:id/submit` | 上传 / 编辑 |
-| D-17 | 文档 | 撤回申请 | `POST /api/kb/documents/:id/withdraw` | 我的文档 |
-| D-18 | 文档 | 版本记录 | `GET /api/kb/documents/:id/versions` | 编辑文档 |
-| D-19 | 附件 | 添加附件 | `POST /api/kb/documents/:id/attachments` | 上传 / 编辑 |
-| D-20 | 附件 | 移除附件 | `DELETE /api/kb/documents/:id/attachments/:attachmentId` | 编辑文档 |
-| R-11 | 审核 | 审核任务列表 | `GET /api/kb/review/tasks` | 审核中心 |
-| R-12 | 审核 | 审核统计卡 | `GET /api/kb/review/stats` | 审核中心 |
-| R-13 | 审核 | 审核任务详情 | `GET /api/kb/review/tasks/:id` | 审核详情 |
-| R-14 | 审核 | 切换检查项 | `PATCH /api/kb/review/tasks/:id/checklist/:index` | 审核详情 |
-| R-15 | 审核 | 通过审核 | `POST /api/kb/review/tasks/:id/approve` | 审核详情 |
-| R-16 | 审核 | 驳回申请 | `POST /api/kb/review/tasks/:id/reject` | 审核详情 |
-| N-11 | 通知 | 通知列表 | `GET /api/kb/notifications` | 通知中心 / 顶栏 |
-| N-12 | 通知 | 标记单条已读 | `PATCH /api/kb/notifications/:id/read` | 通知中心 / 顶栏 |
-| N-13 | 通知 | 全部标为已读 | `PATCH /api/kb/notifications/read-all` | 通知中心 |
+| D-11 | 文档 | 我的文档列表 | `GET /api/kb/documents` | `getDocuments()` / 我的文档 |
+| D-12 | 文档 | 文档统计卡 | `GET /api/kb/documents/stats` | `stats$` / 我的文档 |
+| D-13 | 文档 | 文档详情 | `GET /api/kb/documents/:id` | `getDocument()` / 编辑、审核详情 |
+| D-14 | 文档 | 创建草稿 | `POST /api/kb/documents` | `createDraft()` / 上传文档 |
+| D-15 | 文档 | 更新草稿 | `PATCH /api/kb/documents/:id` | `updateDraft()` / 编辑文档 |
+| D-16 | 文档 | 提交审核 | `POST /api/kb/documents/:id/submit` | `submitDocument()` / 上传、编辑 |
+| D-17 | 文档 | 撤回申请 | `POST /api/kb/documents/:id/withdraw` | `withdrawDocument()` / 我的文档 |
+| D-18 | 文档 | 版本记录 | `GET /api/kb/documents/:id/versions` | `getVersions()` / 编辑文档 |
+| D-19 | 附件 | 添加附件 | `POST /api/kb/documents/:id/attachments` | `addAttachment()`（multipart）/ 上传、编辑 |
+| D-20 | 附件 | 移除附件 | `DELETE /api/kb/documents/:id/attachments/:attachmentId` | `removeAttachment()` / 编辑文档 |
+| R-11 | 审核 | 审核任务列表 | `GET /api/kb/review/tasks` | `getReviewTasks()` / 审核中心 |
+| R-12 | 审核 | 审核统计卡 | `GET /api/kb/review/stats` | `reviewStats$` / 审核中心 |
+| R-13 | 审核 | 审核任务详情 | `GET /api/kb/review/tasks/:id` | `getReviewTask()` / 审核详情 |
+| R-14 | 审核 | 切换检查项 | `PATCH /api/kb/review/tasks/:id/checklist/:index` | `toggleCheck()` / 审核详情 |
+| R-15 | 审核 | 通过审核 | `POST /api/kb/review/tasks/:id/approve` | `approveTask()` / 审核详情 |
+| R-16 | 审核 | 驳回申请 | `POST /api/kb/review/tasks/:id/reject` | `rejectTask()` / 审核详情 |
+| N-11 | 通知 | 通知列表 | `GET /api/kb/notifications` | `getNotifications()` / 通知中心、顶栏 |
+| N-12 | 通知 | 标记单条已读 | `PATCH /api/kb/notifications/:id/read` | `markNoteRead()` / 通知中心 |
+| N-13 | 通知 | 全部标为已读 | `PATCH /api/kb/notifications/read-all` | `markAllRead()` / 通知中心 |
 
 ---
 
@@ -201,7 +203,7 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### D-11 我的文档列表
 
 - **方法/路径**：`GET /api/kb/documents`
-- **Mock 方法**：`KbDocumentMockService.getDocuments()`
+- **前端调用**：`KbDocumentService.getDocuments()`
 - **Query 参数**：
 
 | 字段 | 类型 | 说明 |
@@ -219,7 +221,7 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### D-12 文档统计卡
 
 - **方法/路径**：`GET /api/kb/documents/stats`
-- **Mock 方法**：`KbDocumentMockService.getStats()`
+- **前端调用**：`KbDocumentService.getStats()`
 - **响应字段**：`pending`、`published`、`rejected`、`draft`、`pendingOverdue`。
 
 ```json
@@ -229,13 +231,13 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### D-13 文档详情
 
 - **方法/路径**：`GET /api/kb/documents/:id`
-- **Mock 方法**：`KbDocumentMockService.getDocument(id)`
+- **前端调用**：`KbDocumentService.getDocument(id)`
 - **响应**：`data` 为单个 `KbDocument`；不存在时返回 `null`。
 
 ### D-14 创建草稿
 
 - **方法/路径**：`POST /api/kb/documents`
-- **Mock 方法**：`KbDocumentMockService.createDraft(dto)`
+- **前端调用**：`KbDocumentService.createDraft(dto)`
 - **Body**：`KbSubmitDto`
 - **响应**：`data` 为新建的 `KbDocument`，`status = draft`，ID 由后端生成。
 - **约束**：标题、分类、正文必填；附件单个 ≤ 100MB，格式 PDF / Word / Markdown / Excel。
@@ -243,14 +245,14 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### D-15 更新草稿
 
 - **方法/路径**：`PATCH /api/kb/documents/:id`
-- **Mock 方法**：`KbDocumentMockService.updateDraft(id, patch)`
+- **前端调用**：`KbDocumentService.updateDraft(id, patch)`
 - **Body**：`KbSubmitDto` 的部分字段
 - **约束**：仅 `status = draft | rejected` 的文档可编辑；`published` 文档必须先创建新的草稿版本。
 
 ### D-16 提交审核
 
 - **方法/路径**：`POST /api/kb/documents/:id/submit`
-- **Mock 方法**：`KbDocumentMockService.submitDocument(id, changeReason)`
+- **前端调用**：`KbDocumentService.submitDocument(id, changeReason)`
 - **Body**：
 
 | 字段 | 类型 | 必填 | 说明 |
@@ -274,14 +276,14 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### D-17 撤回申请
 
 - **方法/路径**：`POST /api/kb/documents/:id/withdraw`
-- **Mock 方法**：`KbDocumentMockService.withdrawDocument(id)`
+- **前端调用**：`KbDocumentService.withdrawDocument(id)`
 - **约束**：仅 `status = pending` 可撤回；撤回后回到 `draft`，不生成通知。
 - **副作用**：删除对应 `pending` 审核任务。
 
 ### D-18 版本记录
 
 - **方法/路径**：`GET /api/kb/documents/:id/versions`
-- **Mock 方法**：`KbDocumentMockService.getVersions(id)`
+- **前端调用**：`KbDocumentService.getVersions(id)`
 - **响应**：`KbVersionEvent[]`。
 
 ```json
@@ -298,14 +300,14 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### D-19 添加附件
 
 - **方法/路径**：`POST /api/kb/documents/:id/attachments`
-- **Mock 方法**：`KbDocumentMockService.addAttachment(id, file)`
+- **前端调用**：`KbDocumentService.addAttachment(id, file)`
 - **Body**：`multipart/form-data`，字段 `file`
 - **响应**：`data` 为 `KbAttachment`，包含后端生成的可访问 URL（原型中省略）。
 
 ### D-20 移除附件
 
 - **方法/路径**：`DELETE /api/kb/documents/:id/attachments/:attachmentId`
-- **Mock 方法**：`KbDocumentMockService.removeAttachment(id, attachmentId)`
+- **前端调用**：`KbDocumentService.removeAttachment(id, attachmentId)`
 - **响应**：`data: { removed: true }`。
 
 ---
@@ -315,7 +317,7 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### R-11 审核任务列表
 
 - **方法/路径**：`GET /api/kb/review/tasks`
-- **Mock 方法**：`KbDocumentMockService.getReviewTasks()`
+- **前端调用**：`KbDocumentService.getReviewTasks()`
 - **Query 参数**：`status`（`pending` / `approved` / `rejected` / `all`）、`q`、`type`
 - **响应**：`data` 为 `KbReviewTask[]`，待审核按 `waiting` 降序（超时优先）。
 
@@ -343,27 +345,27 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### R-12 审核统计卡
 
 - **方法/路径**：`GET /api/kb/review/stats`
-- **Mock 属性**：`KbDocumentMockService.reviewStats`
+- **前端属性**：`KbDocumentService.reviewStats`
 - **响应字段**：`pending`、`processedToday`、`approvedToday`、`rejectedToday`、`avgHours`、`overdue`。
 
 ### R-13 审核任务详情
 
 - **方法/路径**：`GET /api/kb/review/tasks/:id`
-- **Mock 方法**：`KbDocumentMockService.getReviewTask(id)`
+- **前端调用**：`KbDocumentService.getReviewTask(id)`
 - **响应**：`data` 为单个 `KbReviewTask`，包含 `onlineHtml` 与 `diffHtml`。
 - **安全要求**：`diffHtml` 由后端基于两个版本生成并对用户内容做 HTML 转义；前端不拼接不可信 HTML。
 
 ### R-14 切换检查项
 
 - **方法/路径**：`PATCH /api/kb/review/tasks/:id/checklist/:index`
-- **Mock 方法**：`KbDocumentMockService.toggleCheck(taskId, index)`
+- **前端调用**：`KbDocumentService.toggleCheck(taskId, index)`
 - **响应**：`data` 为更新后的 `checklist`。
 - **说明**：检查项不强制全部勾选才能通过，由管理员判断。
 
 ### R-15 通过审核
 
 - **方法/路径**：`POST /api/kb/review/tasks/:id/approve`
-- **Mock 方法**：`KbDocumentMockService.approveTask(id, comment)`
+- **前端调用**：`KbDocumentService.approveTask(id, comment)`
 - **Body**：`{ "comment": "审核意见（可空）" }`
 - **状态流转与副作用**：
   1. 任务 `status → approved`
@@ -374,7 +376,7 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### R-16 驳回申请
 
 - **方法/路径**：`POST /api/kb/review/tasks/:id/reject`
-- **Mock 方法**：`KbDocumentMockService.rejectTask(id, reason)`
+- **前端调用**：`KbDocumentService.rejectTask(id, reason)`
 - **Body**：
 
 | 字段 | 类型 | 必填 | 说明 |
@@ -394,7 +396,7 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### N-11 通知列表
 
 - **方法/路径**：`GET /api/kb/notifications`
-- **Mock 方法**：`KbDocumentMockService.getNotifications()`
+- **前端调用**：`KbDocumentService.getNotifications()`
 - **Query 参数**：`type`（`review` / `system`）、`unreadOnly`
 - **响应**：`data` 为 `KbNotification[]`，未读优先、时间倒序。
 
@@ -421,13 +423,13 @@ Mock 服务方法直接返回业务数据，无外层包装。
 ### N-12 标记单条已读
 
 - **方法/路径**：`PATCH /api/kb/notifications/:id/read`
-- **Mock 方法**：`KbDocumentMockService.markNoteRead(id)`
+- **前端调用**：`KbDocumentService.markNoteRead(id)`
 - **响应**：`data` 为更新后的 `KbNotification`。
 
 ### N-13 全部标为已读
 
 - **方法/路径**：`PATCH /api/kb/notifications/read-all`
-- **Mock 方法**：`KbDocumentMockService.markAllRead()`
+- **前端调用**：`KbDocumentService.markAllRead()`
 - **响应**：`data: { updated: <数量> }`。
 - **无障碍要求**：顶栏角标数量变化时用 `role="status" aria-atomic="true"` 播报「N 条未读通知」，而不是只念数字。
 
@@ -444,11 +446,13 @@ Mock 服务方法直接返回业务数据，无外层包装。
 | 通过 | pending | published | approved | 文档审核通过 |
 | 驳回 | pending | rejected | rejected | 你的文档被驳回 |
 
-## 8. 后端接入清单
+## 8. 前端接入说明与验证记录
 
-1. 建表/集合：`documents`、`review_tasks`、`notifications`、`attachments`；正文与附件分离存储。
-2. 富文本正文必须服务端净化（防 XSS），`diffHtml` 由后端生成。
-3. 所有写接口校验 JWT；`/kb/review/**` 额外校验管理员角色。
-4. 状态流转放在服务端事务中：通过时同时更新文档版本、任务状态并写通知。
-5. 版本历史永久保留（当前假设，待产品确认是否允许删除）。
-6. 通知目前仅站内；如后续接邮件/企业微信，新增 `channels` 字段即可。
+1. **角色来源**：`KbAuthService.getRole()` 从 JWT payload 读取 `role`；原型期的「普通用户/管理员」手动切换已移除，审核导航仅在 `role === 'admin'` 时显示。后端 `AdminGuard` 是最终权限边界。
+2. **附件上传**：上传页选择真实 `File`，草稿创建后按 D-19 以 `multipart/form-data` 串行上传；编辑页同样走 D-19/D-20。后端原型阶段只保存附件元信息与可访问 URL，不落二进制。
+3. **提交顺序**：上传页按「创建草稿 → 上传附件 → 提交审核」串行调用，避免审核任务先于附件生成。编辑页按「更新草稿 → 提交审核」串行调用。
+4. **缓存刷新**：提交、撤回、通过、驳回后服务自动重载文档/统计/通知；审核操作后额外重载审核任务列表。
+5. **错误提示**：业务码非 200、NestJS 4xx、网络异常统一转为 toast；失败时不跳转、不改变本地状态。
+6. **只读验证（2026-12-04）**：带 JWT 请求 `/api/kb/documents`、`/documents/stats`、`/documents/:id`、`/notifications` 均返回 `code: 200`；`/api/kb/review/tasks`、`/review/stats` 对普通用户返回 `403 需要管理员权限`，与文档一致。
+7. **待验证**：管理员通过/驳回链路需 `role=admin` 的账号；当前测试账号为普通用户，已通过后端源码与 HTTP 契约核对参数和行为。
+8. **安全建议**：富文本正文应由服务端净化（防 XSS），`diffHtml` 继续由后端生成；状态流转保持服务端事务；如后续接邮件/企业微信，通知新增 `channels` 字段即可。

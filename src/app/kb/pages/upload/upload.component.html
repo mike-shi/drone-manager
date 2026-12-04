@@ -24,11 +24,14 @@
         <span style="font-size:12px;color:var(--kb-text-tertiary)">单个文件 ≤ 100 MB</span>
       </div>
       <div class="doc-card-body">
-        <div class="doc-upload-zone" role="button" tabindex="0" aria-label="选择或拖入文件" (click)="addFile()" (keydown.enter)="addFile()" (keydown.space)="addFile()">
+        <label class="doc-upload-zone" for="upFiles" role="button" tabindex="0" aria-label="选择上传文件"
+               (keydown.enter)="fileInput.click()" (keydown.space)="fileInput.click()">
+          <input #fileInput id="upFiles" type="file" multiple hidden
+                 accept=".pdf,.doc,.docx,.md,.xls,.xlsx" (change)="onFilesSelected($event)">
           <svg aria-hidden="true"><use href="#kb-icon-upload"></use></svg>
-          <strong>点击选择文件，或拖拽到这里</strong>
-          <span>支持 PDF / Word / Markdown / Excel，可一次上传多个</span>
-        </div>
+          <strong>点击选择文件</strong>
+          <span>支持 PDF / Word / Markdown / Excel，可一次上传多个，单个不超过 100 MB</span>
+        </label>
         <div style="margin-top:16px">
           <div class="doc-file-row" *ngFor="let file of attachments">
             <span class="doc-file-icon"><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg></span>

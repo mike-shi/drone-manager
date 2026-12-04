@@ -71,18 +71,27 @@ export class KbAuthService {
     sessionStorage.removeItem(TOKEN_KEY);
   }
 
-  /** 从 JWT payload 读取昵称，用于登录成功提示；解析失败时返回空串 */
-  getNickname(): string {
+  /** 解析 JWT payload；解析失败时返回空对象 */
+  private getPayload(): { nickname?: string; role?: string } {
     const token = this.getToken();
-    if (!token) return '';
+    if (!token) return {};
     try {
       const payload = token.split('.')[1];
       const bytes = Uint8Array.from(atob(payload.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-      const info = JSON.parse(new TextDecoder('utf-8').decode(bytes)) as { nickname?: string };
-      return info.nickname || '';
+      return JSON.parse(new TextDecoder('utf-8').decode(bytes)) as { nickname?: string; role?: string };
     } catch {
-      return '';
+      return {};
     }
+  }
+
+  /** 从 JWT payload 读取昵称，用于登录成功提示；解析失败时返回空串 */
+  getNickname(): string {
+    return this.getPayload().nickname || '';
+  }
+
+  /** 真实角色来自 JWT，前端不再提供原型期的人工切换 */
+  getRole(): 'user' | 'admin' {
+    return this.getPayload().role === 'admin' ? 'admin' : 'user';
   }
 
   private extractMessage(err: unknown): string {

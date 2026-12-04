@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { KbUiService } from '../../shared/kb-ui.service';
-import { KbDocumentMockService } from '../../data/kb-document-mock.service';
+import { KbDocumentService } from '../../data/kb-document.service';
 import {
   KbDocument, KbDocumentStats, KbSubmitDto, STATUS_CLASSES, STATUS_LABELS,
-} from '../../data/kb-document-mock.data';
+} from '../../data/kb-document.types';
 
 @Component({
   selector: 'app-kb-documents',
@@ -16,7 +16,7 @@ import {
 })
 export class DocumentsComponent implements OnInit {
   readonly ui = inject(KbUiService);
-  readonly docs = inject(KbDocumentMockService);
+  readonly docs = inject(KbDocumentService);
   private readonly router = inject(Router);
 
   items: KbDocument[] = [];
@@ -29,7 +29,7 @@ export class DocumentsComponent implements OnInit {
 
   ngOnInit(): void {
     this.docs.getDocuments().subscribe((items) => { this.items = items; });
-    this.docs.getStats().subscribe((stats) => { this.stats = stats; });
+    this.docs.stats$.subscribe((stats) => { this.stats = stats; });
   }
 
   get filtered(): KbDocument[] {
@@ -54,8 +54,9 @@ export class DocumentsComponent implements OnInit {
   }
 
   withdraw(doc: KbDocument): void {
-    this.docs.withdrawDocument(doc.id);
-    this.ui.showToast('已撤回申请，文档回到草稿状态');
+    this.docs.withdrawDocument(doc.id).subscribe(() => {
+      this.ui.showToast('已撤回申请，文档回到草稿状态');
+    });
   }
 
   goUpload(): void {
@@ -67,8 +68,9 @@ export class DocumentsComponent implements OnInit {
       title: '未命名文档', category: '制度规范', clearance: '内部', tags: [],
       summary: '', bodyHtml: '<p>（正文待补充）</p>', attachments: [], changeReason: '',
     };
-    const doc = this.docs.createDraft(dto);
-    this.ui.showToast('已创建空白草稿');
-    void this.router.navigate(['/kb/documents/edit', doc.id]);
+    this.docs.createDraft(dto).subscribe((doc) => {
+      this.ui.showToast('已创建空白草稿');
+      void this.router.navigate(['/kb/documents/edit', doc.id]);
+    });
   }
 }

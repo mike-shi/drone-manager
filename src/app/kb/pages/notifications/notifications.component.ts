@@ -1,8 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { KbUiService } from '../../shared/kb-ui.service';
-import { KbDocumentMockService } from '../../data/kb-document-mock.service';
-import { KbNotification } from '../../data/kb-document-mock.data';
+import { KbDocumentService } from '../../data/kb-document.service';
+import { KbNotification } from '../../data/kb-document.types';
 
 @Component({
   selector: 'app-kb-notifications',
@@ -12,7 +12,7 @@ import { KbNotification } from '../../data/kb-document-mock.data';
 })
 export class NotificationsComponent implements OnInit {
   readonly ui = inject(KbUiService);
-  readonly docs = inject(KbDocumentMockService);
+  readonly docs = inject(KbDocumentService);
 
   notes: KbNotification[] = [];
   filter = 'all';
@@ -37,12 +37,14 @@ export class NotificationsComponent implements OnInit {
 
   read(note: KbNotification): void {
     if (!note.unread) return;
-    this.docs.markNoteRead(note.id);
-    this.ui.showToast('已标记为已读');
+    this.docs.markNoteRead(note.id).subscribe(() => {
+      this.ui.showToast('已标记为已读');
+    });
   }
 
   readAll(): void {
-    this.docs.markAllRead();
-    this.ui.showToast('全部通知已标为已读');
+    this.docs.markAllRead().subscribe(() => {
+      this.ui.showToast('全部通知已标为已读');
+    });
   }
 }

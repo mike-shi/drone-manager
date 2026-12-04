@@ -2,7 +2,8 @@ import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 import { KbUiService } from '../shared/kb-ui.service';
-import { KbDocumentMockService } from '../data/kb-document-mock.service';
+import { KbDocumentService } from '../data/kb-document.service';
+import { KbAuthService } from '../data/kb-auth.service';
 
 interface NavItem {
   label: string;
@@ -25,12 +26,14 @@ interface NavGroup {
 })
 export class KbShellComponent implements OnInit, OnDestroy {
   readonly ui = inject(KbUiService);
-  readonly docs = inject(KbDocumentMockService);
+  readonly docs = inject(KbDocumentService);
+  readonly auth = inject(KbAuthService);
   private readonly router = inject(Router);
 
   ngOnInit(): void {
     document.body.classList.add('kb-body');
     this.navGroups = this.buildNavGroups();
+    this.docs.loadNotifications();
   }
 
   ngOnDestroy(): void {
@@ -125,15 +128,6 @@ export class KbShellComponent implements OnInit, OnDestroy {
 
   openSearch(): void {
     void this.router.navigate(['/kb/search']);
-  }
-
-  setRole(role: 'user' | 'admin'): void {
-    this.docs.setRole(role);
-    this.navGroups = this.buildNavGroups();
-    this.ui.showToast(role === 'admin' ? '已切换为管理员，可见审核中心' : '已切换为普通用户');
-    if (role !== 'admin' && (this.cleanUrl === '/kb/review' || this.cleanUrl.startsWith('/kb/review/'))) {
-      void this.router.navigate(['/kb/documents']);
-    }
   }
 
   openNotifications(): void {

@@ -171,6 +171,8 @@ app-kb-shell > .skip-link:focus,
 .kb-app .role-switch { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--kb-border); border-radius: 999px; background: var(--kb-surface-subtle); }
 .kb-app .role-switch button { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; color: var(--kb-text-secondary); }
 .kb-app .role-switch button.is-active { background: var(--kb-primary); color: #fff; font-weight: 700; }
+.kb-app .role-badge { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border: 1px solid var(--kb-border); border-radius: 999px; background: var(--kb-surface-subtle); color: var(--kb-text-secondary); font-size: 12px; font-weight: 600; }
+.kb-app .role-badge.is-admin { border-color: var(--kb-primary); color: var(--kb-primary); background: var(--kb-primary-soft, #eef4ff); }
 .kb-app .notif-button { position: relative; }
 .kb-app .notif-count { position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--kb-danger); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
 .kb-app .topbar-search svg { width: 15px; height: 15px; }
