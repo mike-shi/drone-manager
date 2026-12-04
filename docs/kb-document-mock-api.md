@@ -51,6 +51,35 @@
 | 审核类 `/kb/review/**` | 额外通过 `AdminGuard` 校验管理员角色；普通用户返回 403 |
 | 数据归属 | 普通用户只能看/改自己的文档与通知；管理员可见全部文档 |
 
+**管理员角色如何设置（当前后端未提供改角色接口）**
+
+角色来源于 `user` 表的 `role` 字段（`'user'` / `'admin'`），注册用户默认为 `'user'`。登录时 `UserService.certificate()` 把该字段写入 JWT，`JwtStrategy.validate()` 与后端 `AdminGuard` 均以 JWT 中的 `role` 判定；前端 `KbAuthService.getRole()` 与 `adminGuard` 也读同一个字段。因此**改完数据库后，用户必须重新登录**才会拿到新的角色令牌。
+
+设置步骤（生产环境）：
+
+```bash
+# 1. 登录 ECS
+ssh -i /path/to/key.pem root@47.114.102.203
+cd /var/www/blog-serve
+
+# 2. 读取 .env 中的数据库连接信息
+grep -E '^DB_(HOST|USERNAME|DATABASE)=' .env
+
+# 3. 查询当前用户角色
+mysql -h <DB_HOST> -u <DB_USERNAME> -p<DB_PASSWORD> <DB_DATABASE> \
+  -e "SELECT id, mobile, nickname, role FROM user;"
+
+# 4. 将指定用户设为管理员（按手机号定位）
+mysql -h <DB_HOST> -u <DB_USERNAME> -p<DB_PASSWORD> <DB_DATABASE> \
+  -e "UPDATE user SET role='admin' WHERE mobile='13049153466';"
+
+# 5. 撤销管理员
+mysql -h <DB_HOST> -u <DB_USERNAME> -p<DB_PASSWORD> <DB_DATABASE> \
+  -e "UPDATE user SET role='user' WHERE mobile='13049153466';"
+```
+
+> 已在联调中把测试账号 `13049153466` 设为管理员并验证：重新登录后 JWT 带 `role=admin`，`/api/kb/review/**` 全部返回 200，通过/驳回动作均可执行。如需还原为普通用户，执行上面的撤销命令后重新登录即可。
+
 ### 1.4 通用枚举
 
 | 枚举 | 取值 | 说明 |

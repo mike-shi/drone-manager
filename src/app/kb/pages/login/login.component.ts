@@ -177,7 +177,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.auth.saveToken(result.token, !!remember);
         const nickname = this.auth.getNickname();
         this.ui.showToast(nickname ? `登录成功，欢迎回来，${nickname}` : '登录成功，欢迎回来');
-        void this.router.navigate(['/kb/home']);
+        void this.router.navigateByUrl(this.safeReturnUrl());
       },
       error: (err: Error) => {
         this.submitting = false;
@@ -211,6 +211,12 @@ export class LoginComponent implements OnInit, OnDestroy {
   private focusErrorSummary(): void {
     // 等待视图更新后把焦点移到错误摘要，便于键盘/读屏用户定位
     setTimeout(() => this.errorSummary?.nativeElement.focus(), 0);
+  }
+
+  /** 登录后回跳来源页；仅允许 /kb 开头的站内路径，防止开放重定向 */
+  private safeReturnUrl(): string {
+    const target = this.route.snapshot.queryParamMap.get('returnUrl') || '';
+    return target.startsWith('/kb') && !target.startsWith('//') ? target : '/kb/home';
   }
 
   loginWith(method: string): void {

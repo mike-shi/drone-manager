@@ -43,6 +43,10 @@ export class EditComponent implements OnInit {
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id') || '';
+    this.getDocumentInfo()
+  }
+
+  getDocumentInfo() {
     this.docs.getDocument(this.id).subscribe((doc) => {
       this.loading = false;
       if (!doc) {
@@ -128,12 +132,14 @@ export class EditComponent implements OnInit {
     }
     this.docs.addAttachment(this.id, file).subscribe(() => {
       this.ui.showToast('附件已上传');
+      this.getDocumentInfo()
     });
   }
 
   removeAttachment(file: KbAttachment): void {
     this.docs.removeAttachment(this.id, file.id).subscribe(() => {
       this.ui.showToast('附件已移除');
+      this.getDocumentInfo()
     });
   }
 

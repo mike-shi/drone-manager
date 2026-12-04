@@ -1,11 +1,14 @@
 import { Routes } from '@angular/router';
 import { KbShellComponent } from './shell/kb-shell.component';
+import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
-/** 知识库平台第一阶段路由（Standalone + 懒加载） */
+/** 知识库平台路由（Standalone + 懒加载），父路由统一要求登录态 */
 export const KB_ROUTES: Routes = [
   {
     path: '',
     component: KbShellComponent,
+    canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
       {
@@ -56,11 +59,13 @@ export const KB_ROUTES: Routes = [
       {
         path: 'review',
         title: '审核中心 · 集团知识中心',
+        canActivate: [adminGuard],
         loadComponent: () => import('./pages/review/review.component').then((m) => m.ReviewComponent),
       },
       {
         path: 'review/:id',
         title: '审核详情 · 集团知识中心',
+        canActivate: [adminGuard],
         loadComponent: () => import('./pages/review-detail/review-detail.component').then((m) => m.ReviewDetailComponent),
       },
       {
