@@ -1,0 +1,90 @@
+<div class="doc-page-head">
+  <div>
+    <button class="doc-back" type="button" (click)="goBack()"><svg aria-hidden="true" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8"><use href="#kb-icon-chevron-right"></use></svg>返回我的文档</button>
+    <h1 class="doc-title">上传文档</h1>
+    <p class="doc-desc">上传原始文件并填写元信息，提交后进入管理员审核队列。</p>
+  </div>
+</div>
+
+<div class="doc-card" style="margin-bottom:16px">
+  <div class="doc-stepper" aria-label="上传流程">
+    <div class="doc-step" [class.is-active]="step === 1" [class.is-done]="step > 1"><span class="doc-step-num">1</span>上传文件</div>
+    <div class="doc-step-line"></div>
+    <div class="doc-step" [class.is-active]="step === 2" [class.is-done]="step > 2"><span class="doc-step-num">2</span>填写信息</div>
+    <div class="doc-step-line"></div>
+    <div class="doc-step" [class.is-active]="step === 3"><span class="doc-step-num">3</span>提交审核</div>
+  </div>
+</div>
+
+<div class="doc-split">
+  <div class="doc-grid">
+    <div class="doc-card">
+      <div class="doc-card-head">
+        <h2 class="doc-card-title"><svg aria-hidden="true"><use href="#kb-icon-upload"></use></svg>上传文件</h2>
+        <span style="font-size:12px;color:var(--kb-text-tertiary)">单个文件 ≤ 100 MB</span>
+      </div>
+      <div class="doc-card-body">
+        <div class="doc-upload-zone" role="button" tabindex="0" aria-label="选择或拖入文件" (click)="addFile()" (keydown.enter)="addFile()" (keydown.space)="addFile()">
+          <svg aria-hidden="true"><use href="#kb-icon-upload"></use></svg>
+          <strong>点击选择文件，或拖拽到这里</strong>
+          <span>支持 PDF / Word / Markdown / Excel，可一次上传多个</span>
+        </div>
+        <div style="margin-top:16px">
+          <div class="doc-file-row" *ngFor="let file of attachments">
+            <span class="doc-file-icon"><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg></span>
+            <div>
+              <div class="doc-file-name">{{ file.name }}</div>
+              <div class="doc-file-meta">{{ file.ext }} · {{ file.sizeMB }} MB · {{ file.version }} · {{ file.addedAt }}</div>
+            </div>
+            <button class="doc-link doc-link--danger doc-file-action" type="button" (click)="removeFile(file)">移除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="doc-notice doc-notice--info">
+      <svg aria-hidden="true"><use href="#kb-icon-info"></use></svg>
+      <div>上传的是<strong>原始附件</strong>。正文将在编辑页的在线编辑器中撰写；审核通过后，附件与正文一起发布。</div>
+    </div>
+  </div>
+
+  <div class="doc-card">
+    <div class="doc-card-head"><h2 class="doc-card-title">文档信息</h2></div>
+    <div class="doc-card-body">
+      <div class="doc-form-grid">
+        <div class="doc-field doc-form-full" [class.is-invalid]="titleInvalid">
+          <label class="doc-label" for="upTitle">文档标题<span class="doc-req">*</span></label>
+          <input class="doc-input" id="upTitle" [(ngModel)]="title" (blur)="validateTitle()" placeholder="例如：低空空域管理规范（2026 版）" autocomplete="off">
+          <div class="doc-hint">标题将用于检索与目录展示</div>
+          <div class="doc-error">请输入文档标题</div>
+        </div>
+        <div class="doc-field" [class.is-invalid]="categoryInvalid">
+          <label class="doc-label" for="upCat">所属分类<span class="doc-req">*</span></label>
+          <select class="doc-select" id="upCat" [(ngModel)]="category" (blur)="validateCategory()">
+            <option value="">请选择分类</option><option>制度规范</option><option>技术方案</option><option>操作手册</option>
+          </select>
+          <div class="doc-error">请选择所属分类</div>
+        </div>
+        <div class="doc-field">
+          <label class="doc-label" for="upLevel">密级<span class="doc-req">*</span></label>
+          <select class="doc-select" id="upLevel" [(ngModel)]="clearance"><option>公开</option><option>内部</option><option>机密</option></select>
+        </div>
+        <div class="doc-field doc-form-full">
+          <label class="doc-label" for="upSummary">摘要</label>
+          <textarea class="doc-textarea" id="upSummary" [(ngModel)]="summary" placeholder="用 1-2 句话说明文档内容，便于检索命中"></textarea>
+          <div class="doc-hint">建议 40-120 字，不填时将从正文自动截取</div>
+        </div>
+        <div class="doc-field doc-form-full">
+          <label class="doc-label" for="upTags">标签</label>
+          <input class="doc-input" id="upTags" [(ngModel)]="tagsText" placeholder="用逗号分隔，例如：空域,规范,2026">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-actions" style="justify-content:flex-end;margin-top:16px">
+  <button class="doc-btn doc-btn--secondary" type="button" (click)="saveDraft()">保存草稿</button>
+  <button class="doc-btn doc-btn--primary" type="button" (click)="submit()">
+    <svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>提交审核
+  </button>
+</div>

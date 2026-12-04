@@ -1,0 +1,97 @@
+<div class="doc-page-head">
+  <div>
+    <h1 class="doc-title">我的文档</h1>
+    <p class="doc-desc">管理你上传的内容与审核进度。审核通过前，内容不会对外公开。</p>
+  </div>
+  <div class="doc-actions">
+    <button class="doc-btn doc-btn--secondary" type="button" (click)="createBlank()">
+      <svg aria-hidden="true"><use href="#kb-icon-plus"></use></svg>新建空白文档
+    </button>
+    <button class="doc-btn doc-btn--primary" type="button" (click)="goUpload()">
+      <svg aria-hidden="true"><use href="#kb-icon-upload"></use></svg>上传文档
+    </button>
+  </div>
+</div>
+
+<div class="doc-notice doc-notice--info">
+  <svg aria-hidden="true"><use href="#kb-icon-info"></use></svg>
+  <div><strong>可见性规则：</strong>新增文档在审核通过后才进入知识库；已发布文档的修改稿在审核期间，读者看到的仍是线上版本。驳回后可修改并重新提交。</div>
+</div>
+
+<div class="doc-stats">
+  <div class="doc-stat">
+    <div class="doc-stat-label"><svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg>待审核</div>
+    <div class="doc-stat-value">{{ stats.pending }}</div>
+    <div class="doc-stat-meta">其中 {{ stats.pendingOverdue }} 份已等待超过 24 小时</div>
+  </div>
+  <div class="doc-stat">
+    <div class="doc-stat-label"><svg aria-hidden="true"><use href="#kb-icon-check"></use></svg>已发布</div>
+    <div class="doc-stat-value">{{ stats.published }}</div>
+    <div class="doc-stat-meta">最近 30 天更新 5 份</div>
+  </div>
+  <div class="doc-stat">
+    <div class="doc-stat-label"><svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>被驳回</div>
+    <div class="doc-stat-value">{{ stats.rejected }}</div>
+    <div class="doc-stat-meta">查看驳回原因后重新提交</div>
+  </div>
+  <div class="doc-stat">
+    <div class="doc-stat-label"><svg aria-hidden="true"><use href="#kb-icon-edit"></use></svg>草稿</div>
+    <div class="doc-stat-value">{{ stats.draft }}</div>
+    <div class="doc-stat-meta">未提交审核，仅自己可见</div>
+  </div>
+</div>
+
+<div class="doc-card">
+  <div class="doc-card-head" style="display:block;padding:0">
+    <div class="doc-tabs" role="tablist" aria-label="文档状态">
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'all'" [attr.aria-selected]="filter === 'all'" (click)="setFilter('all')">全部 {{ items.length }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'draft'" [attr.aria-selected]="filter === 'draft'" (click)="setFilter('draft')">草稿 {{ stats.draft }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'pending'" [attr.aria-selected]="filter === 'pending'" (click)="setFilter('pending')">待审核 {{ stats.pending }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'published'" [attr.aria-selected]="filter === 'published'" (click)="setFilter('published')">已发布 {{ stats.published }}</button>
+      <button class="doc-tab" type="button" role="tab" [class.is-active]="filter === 'rejected'" [attr.aria-selected]="filter === 'rejected'" (click)="setFilter('rejected')">被驳回 {{ stats.rejected }}</button>
+    </div>
+  </div>
+  <div class="doc-toolbar">
+    <div class="doc-search">
+      <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
+      <input type="search" [(ngModel)]="searchText" placeholder="搜索文档标题" aria-label="搜索我的文档">
+    </div>
+    <select class="doc-select" style="width:150px" aria-label="按分类筛选"><option>全部分类</option><option>制度规范</option><option>技术方案</option><option>操作手册</option></select>
+    <select class="doc-select" style="width:150px" aria-label="排序方式"><option>最近更新</option><option>创建时间</option><option>标题</option></select>
+  </div>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead>
+        <tr><th>文档</th><th>分类 / 类型</th><th>版本</th><th>状态</th><th>更新人 / 时间</th><th style="text-align:right">操作</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let doc of filtered">
+          <td>
+            <div class="doc-title-cell">
+              <span class="doc-title-cell-icon"><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg></span>
+              <div>
+                <div class="doc-table-title">{{ doc.title }}</div>
+                <div class="doc-table-sub">{{ doc.type }} · {{ doc.id.toUpperCase() }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ doc.category }}</td>
+          <td class="doc-mono">{{ doc.baseVersion }} → {{ doc.draftVersion }}</td>
+          <td><span class="doc-badge" [ngClass]="statusClasses[doc.status]">{{ statusLabels[doc.status] }}</span></td>
+          <td>{{ doc.owner }}<div class="doc-table-sub">{{ doc.updatedAt }}</div></td>
+          <td>
+            <div class="doc-actions-cell">
+              <button class="doc-link" type="button" (click)="open(doc)">查看</button>
+              <button class="doc-link" type="button" (click)="edit(doc)">{{ doc.status === 'rejected' ? '修改重提' : '编辑' }}</button>
+              <button *ngIf="doc.status === 'pending'" class="doc-link doc-link--danger" type="button" (click)="withdraw(doc)">撤回</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="!filtered.length">
+          <td colspan="6"><div class="doc-empty">没有符合条件的文档，试试切换状态或清空搜索词</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="doc-pagination"><span>共 {{ filtered.length }} 条记录</span><div><button class="doc-btn doc-btn--sm doc-btn--secondary" type="button" disabled>上一页</button> <button class="doc-btn doc-btn--sm doc-btn--secondary" type="button" disabled>下一页</button></div></div>
+</div>

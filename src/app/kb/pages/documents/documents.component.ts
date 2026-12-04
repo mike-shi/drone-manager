@@ -1,0 +1,74 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { KbUiService } from '../../shared/kb-ui.service';
+import { KbDocumentMockService } from '../../data/kb-document-mock.service';
+import {
+  KbDocument, KbDocumentStats, KbSubmitDto, STATUS_CLASSES, STATUS_LABELS,
+} from '../../data/kb-document-mock.data';
+
+@Component({
+  selector: 'app-kb-documents',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './documents.component.html',
+})
+export class DocumentsComponent implements OnInit {
+  readonly ui = inject(KbUiService);
+  readonly docs = inject(KbDocumentMockService);
+  private readonly router = inject(Router);
+
+  items: KbDocument[] = [];
+  stats: KbDocumentStats = { pending: 0, published: 0, rejected: 0, draft: 0, pendingOverdue: 0 };
+  filter = 'all';
+  searchText = '';
+
+  readonly statusLabels = STATUS_LABELS;
+  readonly statusClasses = STATUS_CLASSES;
+
+  ngOnInit(): void {
+    this.docs.getDocuments().subscribe((items) => { this.items = items; });
+    this.docs.getStats().subscribe((stats) => { this.stats = stats; });
+  }
+
+  get filtered(): KbDocument[] {
+    const keyword = this.searchText.trim();
+    return this.items.filter((item) => {
+      const matchStatus = this.filter === 'all' || item.status === this.filter;
+      const matchKeyword = !keyword || item.title.toLowerCase().includes(keyword.toLowerCase());
+      return matchStatus && matchKeyword;
+    });
+  }
+
+  setFilter(filter: string): void {
+    this.filter = filter;
+  }
+
+  open(doc: KbDocument): void {
+    this.ui.showToast(`《${doc.title}》当前状态：${STATUS_LABELS[doc.status]}`);
+  }
+
+  edit(doc: KbDocument): void {
+    void this.router.navigate(['/kb/documents/edit', doc.id]);
+  }
+
+  withdraw(doc: KbDocument): void {
+    this.docs.withdrawDocument(doc.id);
+    this.ui.showToast('已撤回申请，文档回到草稿状态');
+  }
+
+  goUpload(): void {
+    void this.router.navigate(['/kb/documents/upload']);
+  }
+
+  createBlank(): void {
+    const dto: KbSubmitDto = {
+      title: '未命名文档', category: '制度规范', clearance: '内部', tags: [],
+      summary: '', bodyHtml: '<p>（正文待补充）</p>', attachments: [], changeReason: '',
+    };
+    const doc = this.docs.createDraft(dto);
+    this.ui.showToast('已创建空白草稿');
+    void this.router.navigate(['/kb/documents/edit', doc.id]);
+  }
+}
