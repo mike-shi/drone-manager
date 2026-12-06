@@ -89,6 +89,10 @@ export class KbAuthService {
     return this.getPayload().nickname || '';
   }
 
+  getFirstName() : string {
+    return this.getPayload().nickname.charAt(0) || ''
+  }
+
   /** 真实角色来自 JWT，前端不再提供原型期的人工切换 */
   getRole(): 'user' | 'admin' {
     return this.getPayload().role === 'admin' ? 'admin' : 'user';

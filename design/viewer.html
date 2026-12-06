@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的文档 · 文档查看 · 集团知识中心</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+/* ============================================================
+   文档查看页 — 页面专属样式
+   基于 theme.css 设计 token，Minimalism & Swiss Style
+   ============================================================ */
+
+/* ---------- 顶部导航 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  height: var(--topbar-height);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-6);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.topbar__left { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.topbar__logo {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center; flex: 0 0 auto;
+  background: linear-gradient(135deg, #2f7de1, #1d4ed8); color: #fff;
+  box-shadow: 0 6px 18px rgba(29, 78, 216, .35);
+}
+.topbar__logo svg { width: 20px; height: 20px; stroke-width: 2; }
+.topbar__title { font-weight: 700; font-size: 15px; white-space: nowrap; }
+.crumb { color: var(--text-tertiary); font-size: var(--text-sm); white-space: nowrap; }
+.crumb strong { color: var(--text-secondary); font-weight: 600; }
+.crumb a { color: var(--primary); }
+.crumb a:hover { text-decoration: underline; }
+.topbar__right { display: flex; align-items: center; gap: var(--space-2); }
+.icon-btn {
+  position: relative; width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center; color: var(--text-secondary);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; margin-left: var(--space-2);
+  background: var(--primary-soft); color: var(--primary-strong);
+  font-size: 13px; font-weight: 700;
+}
+
+/* ---------- 阅读进度 ---------- */
+.progress-track {
+  position: sticky; top: var(--topbar-height); z-index: 29;
+  height: 3px; background: transparent;
+}
+.progress-bar {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 80ms linear;
+}
+
+/* ---------- 页面容器 ---------- */
+.viewer-wrap {
+  max-width: 1320px; margin: 0 auto;
+  padding: var(--space-6) var(--space-6) 96px;
+}
+
+/* ---------- 返回 ---------- */
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 var(--space-2); margin-left: calc(var(--space-2) * -1);
+  color: var(--text-secondary); font-size: var(--text-sm); font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.back-link:hover { color: var(--primary); background: var(--primary-soft); }
+.back-link svg { width: 16px; height: 16px; }
+
+/* ---------- 文档头部 ---------- */
+.doc-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--space-5); flex-wrap: wrap;
+  margin-top: var(--space-3); margin-bottom: var(--space-5);
+}
+.doc-head__main { min-width: 0; flex: 1 1 480px; }
+.doc-head__badges { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 26px; padding: 0 10px; border-radius: var(--radius-pill);
+  font-size: var(--text-xs); font-weight: 700; white-space: nowrap;
+}
+.badge svg { width: 13px; height: 13px; }
+.badge--draft { color: var(--draft); background: var(--draft-soft); }
+.badge--pending { color: var(--pending); background: var(--pending-soft); }
+.badge--published { color: var(--published); background: var(--published-soft); }
+.badge--rejected { color: var(--rejected); background: var(--rejected-soft); }
+.badge--neutral { color: var(--text-secondary); background: var(--surface-subtle); border: 1px solid var(--border); }
+.doc-head__title {
+  margin: 0; font-size: 26px; line-height: 1.35; font-weight: 800;
+  letter-spacing: -.3px; color: var(--text);
+}
+.doc-head__sub {
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+  margin-top: var(--space-2); color: var(--text-tertiary); font-size: var(--text-sm);
+}
+.doc-head__sub span { display: inline-flex; align-items: center; gap: 5px; }
+.doc-head__sub svg { width: 14px; height: 14px; }
+
+/* 操作按钮 */
+.doc-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 40px; padding: 0 16px; border-radius: var(--radius-sm);
+  font-size: var(--text-sm); font-weight: 600; white-space: nowrap;
+  border: 1px solid transparent;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 16px; height: 16px; }
+.btn--primary { background: var(--primary); color: #fff; }
+.btn--primary:hover { background: var(--primary-strong); }
+.btn--secondary { background: var(--surface); color: var(--text-secondary); border-color: var(--border-strong); }
+.btn--secondary:hover { background: var(--surface-hover); color: var(--text); }
+.btn--danger { background: var(--surface); color: var(--rejected); border-color: var(--border-strong); }
+.btn--danger:hover { background: var(--rejected-soft); }
+.btn--ghost { background: transparent; color: var(--text-secondary); }
+.btn--ghost:hover { background: var(--surface-hover); }
+
+/* ---------- 状态提示条 ---------- */
+.notice {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  padding: 12px 16px; margin-bottom: var(--space-5);
+  border-radius: var(--radius-md); border: 1px solid;
+  font-size: var(--text-sm); line-height: 1.6;
+}
+.notice svg { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; }
+.notice strong { font-weight: 700; }
+.notice--info { color: var(--info); background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 22%, transparent); }
+.notice--pending { color: var(--pending); background: var(--pending-soft); border-color: color-mix(in srgb, var(--pending) 22%, transparent); }
+.notice--rejected { color: var(--rejected); background: var(--rejected-soft); border-color: color-mix(in srgb, var(--rejected) 22%, transparent); }
+.notice__body { flex: 1; min-width: 0; }
+.notice__meta { display: block; margin-top: 2px; opacity: .85; font-size: var(--text-xs); }
+
+/* ---------- 两栏布局 ---------- */
+.viewer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* ---------- 阅读卡 ---------- */
+.reader {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+  overflow: hidden; min-width: 0;
+}
+.reader__bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-3); flex-wrap: wrap;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+.version-switch {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.version-switch button {
+  min-height: 32px; padding: 0 12px; border-radius: 7px;
+  color: var(--text-secondary); font-size: var(--text-sm); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.version-switch button:hover { background: var(--surface-hover); }
+.version-switch button.is-active { background: var(--primary); color: #fff; }
+.version-switch button svg { width: 14px; height: 14px; }
+.reader__hint { color: var(--text-tertiary); font-size: var(--text-xs); }
+.reader__hint svg { width: 14px; height: 14px; display: inline-block; vertical-align: -3px; margin-right: 4px; }
+
+.article { padding: var(--space-6) var(--space-7) var(--space-7); }
+.article__meta {
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+  padding-bottom: var(--space-4); margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-xs); color: var(--text-tertiary);
+}
+.article__tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: var(--radius-pill);
+  background: var(--primary-soft); color: var(--primary-strong); font-weight: 600;
+}
+.article__tag svg { width: 12px; height: 12px; }
+.article h2 {
+  margin: var(--space-6) 0 var(--space-3); font-size: 18px; font-weight: 800;
+  color: var(--text); letter-spacing: -.1px;
+}
+.article h2:first-child { margin-top: 0; }
+.article h3 { margin: var(--space-5) 0 var(--space-2); font-size: 15px; font-weight: 700; color: var(--text); }
+.article p { margin: 0 0 var(--space-4); color: var(--text-secondary); font-size: var(--text-md); line-height: 1.85; }
+.article ul, .article ol { margin: 0 0 var(--space-4); padding-left: 22px; color: var(--text-secondary); font-size: var(--text-md); line-height: 1.9; }
+.article li { margin-bottom: 4px; }
+.article blockquote {
+  margin: var(--space-4) 0; padding: 12px 18px;
+  border-left: 3px solid var(--primary);
+  background: var(--surface-subtle); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-secondary); font-size: var(--text-sm);
+}
+.article table { width: 100%; border-collapse: collapse; margin: var(--space-4) 0; font-size: var(--text-sm); }
+.article th, .article td { padding: 9px 12px; border: 1px solid var(--border); text-align: left; }
+.article th { background: var(--surface-subtle); color: var(--text); font-weight: 700; }
+.article td { color: var(--text-secondary); }
+.article__figure {
+  margin: var(--space-5) 0; padding: var(--space-6);
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
+  background: var(--surface-subtle); text-align: center;
+}
+.article__figure svg { width: 34px; height: 34px; margin: 0 auto 8px; color: var(--text-tertiary); }
+.article__figure span { color: var(--text-tertiary); font-size: var(--text-xs); }
+.article__foot {
+  margin-top: var(--space-6); padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--text-tertiary); font-size: var(--text-xs);
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+}
+
+/* ---------- 右侧信息栏 ---------- */
+.side { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.panel__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+.panel__head h3 {
+  margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--text);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.panel__head h3 svg { width: 16px; height: 16px; color: var(--text-secondary); }
+.panel__body { padding: var(--space-4); }
+
+/* 元信息定义列表 */
+.meta-list { margin: 0; display: grid; grid-template-columns: 72px 1fr; gap: 11px var(--space-3); font-size: var(--text-sm); }
+.meta-list dt { color: var(--text-tertiary); font-size: var(--text-xs); padding-top: 2px; }
+.meta-list dd { margin: 0; color: var(--text); font-weight: 600; word-break: break-word; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+  border-radius: 6px; background: var(--surface-subtle);
+  border: 1px solid var(--border); color: var(--text-secondary);
+  font-size: var(--text-xs); font-weight: 600;
+}
+.clearance {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: var(--radius-pill);
+  font-size: var(--text-xs); font-weight: 700;
+}
+.clearance svg { width: 12px; height: 12px; }
+
+/* 附件列表 */
+.attachment {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.attachment:last-child { border-bottom: 0; padding-bottom: 0; }
+.attachment:first-child { padding-top: 0; }
+.attachment__icon {
+  width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 10px; font-weight: 800;
+}
+.attachment__info { flex: 1; min-width: 0; }
+.attachment__name {
+  font-size: var(--text-sm); font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.attachment__sub { font-size: var(--text-xs); color: var(--text-tertiary); margin-top: 2px; }
+.attachment__dl {
+  width: 32px; height: 32px; border-radius: 7px; flex: 0 0 auto;
+  display: grid; place-items: center; color: var(--primary);
+  transition: background var(--dur-fast) var(--ease);
+}
+.attachment__dl:hover { background: var(--primary-soft); }
+.attachment__dl svg { width: 16px; height: 16px; }
+.empty-mini { color: var(--text-tertiary); font-size: var(--text-xs); text-align: center; padding: var(--space-3) 0; }
+
+/* 版本时间线 */
+.timeline { margin: 0; padding: 0 0 0 2px; list-style: none; }
+.timeline li { position: relative; padding: 0 0 18px 22px; }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li::before {
+  content: ""; position: absolute; left: 5px; top: 4px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--border-strong);
+}
+.timeline li.is-current::before { background: var(--primary); border-color: var(--primary); box-shadow: var(--focus-ring); }
+.timeline li::after {
+  content: ""; position: absolute; left: 9px; top: 16px; bottom: 2px;
+  width: 1px; background: var(--border);
+}
+.timeline li:last-child::after { display: none; }
+.timeline__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.timeline__ver { font-size: var(--text-sm); font-weight: 700; color: var(--text); font-family: var(--font-mono); }
+.timeline__label { font-size: var(--text-xs); color: var(--text-secondary); }
+.timeline__time { font-size: var(--text-xs); color: var(--text-tertiary); margin-top: 3px; }
+.timeline__dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+
+/* ---------- 底部操作条 ---------- */
+.action-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  background: var(--surface); border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 24px rgba(15, 35, 60, .06);
+}
+.action-bar__inner {
+  max-width: 1320px; margin: 0 auto;
+  padding: 12px var(--space-6);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+}
+.action-bar__info { font-size: var(--text-xs); color: var(--text-tertiary); min-width: 0; }
+.action-bar__info strong { color: var(--text-secondary); }
+.action-bar__btns { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* ---------- 状态演示器（仅原型） ---------- */
+.demo-switch {
+  position: fixed; right: var(--space-5); bottom: 88px; z-index: 35;
+  background: var(--nav); color: var(--nav-text);
+  border-radius: 14px; padding: 10px; box-shadow: var(--shadow-lg);
+  max-width: 240px;
+}
+.demo-switch__label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--nav-muted); padding: 0 4px 7px;
+}
+.demo-switch__row { display: flex; flex-wrap: wrap; gap: 5px; }
+.demo-switch button {
+  min-height: 30px; padding: 0 9px; border-radius: 7px;
+  color: var(--nav-muted); font-size: var(--text-xs); font-weight: 600;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.demo-switch button:hover { background: var(--nav-soft); color: #fff; }
+.demo-switch button.is-active { background: #2f7de1; color: #fff; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; top: calc(var(--topbar-height) + 18px); left: 50%;
+  transform: translate(-50%, -18px); z-index: 60;
+  display: flex; align-items: center; gap: 9px;
+  padding: 11px 18px; border-radius: 10px;
+  background: var(--nav); color: #fff; font-size: var(--text-sm); font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.toast svg { width: 17px; height: 17px; }
+
+/* ---------- 主题切换 ---------- */
+html[data-theme="dark"] .topbar__logo { box-shadow: 0 6px 18px rgba(122, 167, 255, .25); }
+html[data-theme="dark"] .badge--neutral { background: var(--surface-subtle); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1080px) {
+  .viewer-grid { grid-template-columns: minmax(0, 1fr); }
+  .side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .article { padding: var(--space-5); }
+}
+@media (max-width: 720px) {
+  .topbar { padding: 0 var(--space-4); }
+  .topbar__title { display: none; }
+  .crumb { font-size: var(--text-xs); }
+  .viewer-wrap { padding: var(--space-4) var(--space-4) 132px; }
+  .doc-head__title { font-size: 21px; }
+  .doc-actions { width: 100%; }
+  .doc-actions .btn { flex: 1 1 auto; }
+  .side { grid-template-columns: minmax(0, 1fr); }
+  .article { padding: var(--space-4); }
+  .article h2 { font-size: 16px; }
+  .reader__bar { padding: var(--space-3) var(--space-4); }
+  .action-bar__inner { padding: 10px var(--space-4); flex-direction: column; align-items: stretch; }
+  .action-bar__info { text-align: center; }
+  .action-bar__btns .btn { flex: 1 1 auto; }
+  .demo-switch { right: var(--space-3); bottom: 148px; max-width: 200px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SVG 图标精灵 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5"/><path d="M4 18v2h16v-2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M20 11.5 12 19a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></symbol>
+</svg>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="topbar__left">
+    <div class="topbar__logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></div>
+    <span class="topbar__title">集团知识中心</span>
+    <div class="crumb"><a href="#" data-act="back">我的文档</a> / <strong>文档查看</strong></div>
+  </div>
+  <div class="topbar__right">
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="切换明暗主题" title="切换明暗主题"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
+    <button class="icon-btn" type="button" aria-label="通知" data-act="notify"><svg aria-hidden="true"><use href="#i-bell"/></svg></button>
+    <span class="avatar" title="当前用户">林</span>
+  </div>
+</header>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- ============ 主体 ============ -->
+<main class="viewer-wrap">
+  <button class="back-link" type="button" data-act="back"><svg aria-hidden="true"><use href="#i-chev-left"/></svg>返回我的文档</button>
+
+  <!-- 文档头部 -->
+  <div class="doc-head">
+    <div class="doc-head__main">
+      <div class="doc-head__badges">
+        <span class="badge" id="statusBadge"></span>
+        <span class="badge badge--neutral" id="versionBadge"></span>
+        <span class="badge badge--neutral" id="clearanceBadge"></span>
+      </div>
+      <h1 class="doc-head__title" id="docTitle"></h1>
+      <div class="doc-head__sub" id="docSub"></div>
+    </div>
+    <div class="doc-actions" id="docActions"></div>
+  </div>
+
+  <!-- 状态提示条 -->
+  <div class="notice" id="notice"></div>
+
+  <!-- 两栏 -->
+  <div class="viewer-grid">
+    <!-- 阅读区 -->
+    <article class="reader">
+      <div class="reader__bar">
+        <div class="version-switch" id="versionSwitch" role="tablist" aria-label="版本切换"></div>
+        <div class="reader__hint"><svg aria-hidden="true"><use href="#i-eye"/></svg><span id="readerHint"></span></div>
+      </div>
+      <div class="article" id="article"></div>
+    </article>
+
+    <!-- 信息栏 -->
+    <aside class="side">
+      <section class="panel">
+        <div class="panel__head"><h3><svg aria-hidden="true"><use href="#i-info"/></svg>文档信息</h3></div>
+        <div class="panel__body"><dl class="meta-list" id="metaList"></dl></div>
+      </section>
+      <section class="panel">
+        <div class="panel__head"><h3><svg aria-hidden="true"><use href="#i-paperclip"/></svg>附件</h3><span class="reader__hint" id="attachCount"></span></div>
+        <div class="panel__body" id="attachments"></div>
+      </section>
+      <section class="panel">
+        <div class="panel__head"><h3><svg aria-hidden="true"><use href="#i-history"/></svg>版本记录</h3></div>
+        <div class="panel__body"><ul class="timeline" id="timeline"></ul></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ 底部操作条 ============ -->
+<div class="action-bar">
+  <div class="action-bar__inner">
+    <div class="action-bar__info" id="footerInfo"></div>
+    <div class="action-bar__btns" id="footerBtns"></div>
+  </div>
+</div>
+
+<!-- ============ 状态演示器（原型专用） ============ -->
+<div class="demo-switch" role="group" aria-label="文档状态演示切换">
+  <div class="demo-switch__label">状态演示 · 预览四种状态</div>
+  <div class="demo-switch__row" id="demoRow"></div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast" role="status" aria-live="polite"><svg aria-hidden="true"><use href="#i-check-circle"/></svg><span id="toastText"></span></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 文档数据（四种状态） ---------- */
+  var DOCS = {
+    published: {
+      id: 'd1', title: '低空空域管理规范（2026 版）',
+      category: '制度规范', type: '修改文档', status: 'published',
+      clearance: '内部', tags: ['空域管理', '飞行计划', '2026修订'],
+      owner: '林晓', ownerOrg: '空域管理部', updatedAt: '2026-11-28 10:00',
+      submittedAt: '', baseVersion: 'v3', draftVersion: 'v4', publishedVersion: 'v3',
+      summary: '规范低空空域分类、飞行计划审批与运行要求，适用于集团所有低空飞行活动。',
+      versions: [
+        { version: 'v4', label: '修改稿（待审核）', time: '2026-12-04 09:22', operator: '林晓', status: 'pending' },
+        { version: 'v3', label: '线上版本', time: '2026-11-28 10:00', operator: '知识库管理员', status: 'published' },
+        { version: 'v2', label: '历史版本', time: '2026-09-15 14:30', operator: '林晓', status: 'archived' },
+        { version: 'v1', label: '首次发布', time: '2026-06-02 09:10', operator: '王倩', status: 'archived' }
+      ],
+      attachments: [
+        { name: '低空空域分类图.pdf', ext: 'PDF', size: 2.4, version: 'v3', addedAt: '2026-11-28' },
+        { name: '飞行计划审批流程.xlsx', ext: 'XLS', size: 0.8, version: 'v3', addedAt: '2026-11-28' }
+      ],
+      online: {
+        body: '<h2>第一章 总则</h2><p>为规范低空空域的使用与管理，保障飞行安全与运行效率，依据相关管理规定，结合本平台实际情况，制定本规范。</p>' +
+          '<h2>第二章 空域分类</h2><p>空域按照运行风险与管理要求划分为管制空域、监视空域与报告空域三类。</p>' +
+          '<ul><li><strong>管制空域</strong>：需提前 <strong>24 小时</strong>提交飞行计划，经批准后方可实施飞行；</li>' +
+          '<li><strong>监视空域</strong>：需实时报送飞行动态，保持通信联络畅通；</li>' +
+          '<li><strong>报告空域</strong>：事后备案即可，飞行过程中应主动避让。</li></ul>' +
+          '<blockquote>提示：空域分类以最新公布的空域划设文件为准，本规范仅作内部执行参考。</blockquote>' +
+          '<h2>第三章 飞行计划审批</h2><p>飞行计划应包含飞行主体、航空器信息、飞行时间、航线范围及应急处置方案，由所在单位负责人审核后提交。</p>' +
+          '<table><thead><tr><th>空域类型</th><th>提交时限</th><th>审批主体</th></tr></thead><tbody>' +
+          '<tr><td>管制空域</td><td>提前 24 小时</td><td>区域空管部门</td></tr>' +
+          '<tr><td>监视空域</td><td>提前 4 小时</td><td>运行保障部</td></tr>' +
+          '<tr><td>报告空域</td><td>事后备案</td><td>所在单位</td></tr></tbody></table>' +
+          '<p>本规范自发布之日起施行，由空域管理部负责解释。</p>'
+      },
+      draft: {
+        body: '<h2>第一章 总则</h2><p>为规范低空空域的使用与管理，保障飞行安全与运行效率，依据相关管理规定，结合本平台实际情况，制定本规范。</p>' +
+          '<h2>第二章 空域分类</h2><p>空域按照运行风险与管理要求划分为管制空域、监视空域与报告空域三类。</p>' +
+          '<ul><li><strong>管制空域</strong>：需提前 <strong>12 小时</strong>提交飞行计划，经批准后方可实施飞行；</li>' +
+          '<li><strong>监视空域</strong>：需实时报送飞行动态，保持通信联络畅通；</li>' +
+          '<li><strong>报告空域</strong>：事后备案即可，飞行过程中应主动避让。</li></ul>' +
+          '<blockquote>提示：空域分类以最新公布的空域划设文件为准，本规范仅作内部执行参考。</blockquote>' +
+          '<h3>修订说明</h3><p>本次修订将管制空域飞行计划提交时限由 24 小时调整为 12 小时，依据是《低空飞行审批效能提升方案》最新要求。</p>' +
+          '<h2>第三章 飞行计划审批</h2><p>飞行计划应包含飞行主体、航空器信息、飞行时间、航线范围及应急处置方案，由所在单位负责人审核后提交。</p>' +
+          '<table><thead><tr><th>空域类型</th><th>提交时限</th><th>审批主体</th></tr></thead><tbody>' +
+          '<tr><td>管制空域</td><td>提前 12 小时</td><td>区域空管部门</td></tr>' +
+          '<tr><td>监视空域</td><td>提前 4 小时</td><td>运行保障部</td></tr>' +
+          '<tr><td>报告空域</td><td>事后备案</td><td>所在单位</td></tr></tbody></table>' +
+          '<p>本规范自发布之日起施行，由空域管理部负责解释。</p>'
+      }
+    },
+    pending: {
+      id: 'd2', title: '飞行计划审批时限调整说明',
+      category: '制度规范', type: '修改文档', status: 'pending',
+      clearance: '内部', tags: ['飞行计划', '审批时限', '待审核'],
+      owner: '林晓', ownerOrg: '运行保障部', updatedAt: '2026-12-04 09:22',
+      submittedAt: '2026-12-04 09:22', baseVersion: 'v2', draftVersion: 'v3', publishedVersion: 'v2',
+      summary: '说明管制空域飞行计划提交时限由 24 小时调整为 12 小时的依据与执行范围。',
+      versions: [
+        { version: 'v3', label: '提交审核', time: '2026-12-04 09:22', operator: '林晓', status: 'pending' },
+        { version: 'v2', label: '线上版本', time: '2026-10-12 11:20', operator: '知识库管理员', status: 'published' },
+        { version: 'v1', label: '首次发布', time: '2026-05-18 16:40', operator: '王倩', status: 'archived' }
+      ],
+      attachments: [
+        { name: '审批效能提升方案.pdf', ext: 'PDF', size: 1.6, version: 'v3', addedAt: '2026-12-04' }
+      ],
+      only: {
+        body: '<h2>一、调整背景</h2><p>为提升低空飞行审批效率，依据《低空飞行审批效能提升方案》，对管制空域飞行计划提交时限进行调整。</p>' +
+          '<h2>二、调整内容</h2><p>管制空域飞行计划提交时限由原来的提前 <strong>24 小时</strong>调整为提前 <strong>12 小时</strong>，其他空域类型要求保持不变。</p>' +
+          '<table><thead><tr><th>项目</th><th>调整前</th><th>调整后</th></tr></thead><tbody>' +
+          '<tr><td>管制空域提交时限</td><td>提前 24 小时</td><td>提前 12 小时</td></tr>' +
+          '<tr><td>监视空域提交时限</td><td>提前 4 小时</td><td>提前 4 小时</td></tr>' +
+          '<tr><td>报告空域</td><td>事后备案</td><td>事后备案</td></tr></tbody></table>' +
+          '<h2>三、执行范围</h2><p>本调整适用于集团所有从事低空飞行活动的单位，自审核通过发布之日起执行。</p>' +
+          '<blockquote>审核期间，读者看到的仍是线上版本 v2；本稿通过审核后 v3 才会替换上线。</blockquote>'
+      }
+    },
+    draft: {
+      id: 'd3', title: '无人机巡检作业操作流程（草稿）',
+      category: '操作手册', type: '新增文档', status: 'draft',
+      clearance: '内部', tags: ['无人机', '巡检', '草稿'],
+      owner: '林晓', ownerOrg: '运行保障部', updatedAt: '2026-12-03 15:40',
+      submittedAt: '', baseVersion: '—', draftVersion: 'v1', publishedVersion: '',
+      summary: '规范无人机巡检作业的标准流程，涵盖任务准备、现场作业与数据归档。',
+      versions: [
+        { version: 'v1', label: '草稿（未提交）', time: '2026-12-03 15:40', operator: '林晓', status: 'draft' }
+      ],
+      attachments: [],
+      only: {
+        body: '<div class="article__figure"><svg aria-hidden="true"><use href="#i-file"/></svg><span>正文待补充，当前为草稿占位内容</span></div>' +
+          '<h2>一、作业前准备</h2><p>确认巡检任务单、航空器状态与天气条件，检查电池电量与通信设备。</p>' +
+          '<h2>二、现场作业</h2><p>按预设航线执行巡检，实时记录异常情况并保持通信畅通。</p>' +
+          '<h2>三、数据归档</h2><p>作业完成后 24 小时内完成影像资料归档与巡检报告提交。</p>'
+      }
+    },
+    rejected: {
+      id: 'd4', title: '低空航线风险评估报告',
+      category: '技术方案', type: '新增文档', status: 'rejected',
+      clearance: '机密', tags: ['航线', '风险评估', '被驳回'],
+      owner: '林晓', ownerOrg: '运行保障部', updatedAt: '2026-12-02 17:10',
+      submittedAt: '2026-12-02 17:10', baseVersion: '—', draftVersion: 'v1', publishedVersion: '',
+      summary: '对新增低空航线进行风险评估，识别运行风险并提出缓解措施。',
+      rejectReason: '需补充风险评估的制度依据，并完善附件中的航线坐标数据后重新提交。',
+      versions: [
+        { version: 'v1', label: '已驳回', time: '2026-12-02 17:10', operator: '知识库管理员', status: 'rejected' }
+      ],
+      attachments: [
+        { name: '航线风险评估表.xlsx', ext: 'XLS', size: 1.1, version: 'v1', addedAt: '2026-12-02' }
+      ],
+      only: {
+        body: '<h2>一、评估范围</h2><p>本次评估覆盖新增低空航线沿线的人口密集区、重要设施与空域冲突点。</p>' +
+          '<h2>二、风险识别</h2><p>识别出通信盲区、气象突变与地面障碍物三类主要风险。</p>' +
+          '<h2>三、缓解措施</h2><p>针对上述风险，提出备降点设置、实时气象监测与航线动态调整三项措施。</p>' +
+          '<blockquote>驳回意见：需补充风险评估的制度依据，并完善附件中的航线坐标数据。</blockquote>'
+      }
+    }
+  };
+
+  var STATUS = {
+    draft:     { label: '草稿', cls: 'badge--draft', icon: 'i-edit', noticeCls: 'notice--info', noticeIcon: 'i-info', notice: '这是一份草稿，<strong>仅自己可见</strong>，尚未进入审核流程。', meta: '完成内容后可提交审核。' },
+    pending:   { label: '待审核', cls: 'badge--pending', icon: 'i-clock', noticeCls: 'notice--pending', noticeIcon: 'i-clock', notice: '文档正在管理员审核中，<strong>线上仍显示旧版本 ' + '' + '</strong>，本稿通过审核后才会替换上线。', meta: '审核一般在一个工作日内完成。' },
+    published: { label: '已发布', cls: 'badge--published', icon: 'i-check-circle', noticeCls: 'notice--info', noticeIcon: 'i-check', notice: '该文档<strong>已发布到知识库</strong>，拥有权限的用户可以查阅。', meta: '' },
+    rejected:  { label: '被驳回', cls: 'badge--rejected', icon: 'i-alert', noticeCls: 'notice--rejected', noticeIcon: 'i-alert', notice: '', meta: '' }
+  };
+
+  var CLEARANCE_CLS = { '公开': 'badge--published', '内部': 'badge--pending', '机密': 'badge--rejected' };
+  var STATUS_DOT = { draft: 'var(--draft)', pending: 'var(--pending)', published: 'var(--published)', rejected: 'var(--rejected)', archived: 'var(--border-strong)' };
+
+  var currentKey = 'published';
+  var currentVersion = 'online'; // online | draft
+  var toastTimer = null;
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function toast(msg) {
+    var t = $('#toast');
+    $('#toastText').textContent = msg;
+    t.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('is-visible'); }, 2600);
+  }
+
+  function icon(id, cls) {
+    return '<svg aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '><use href="#' + id + '"/></svg>';
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render() {
+    var doc = DOCS[currentKey];
+    var st = STATUS[doc.status];
+
+    // 头部徽章
+    $('#statusBadge').className = 'badge ' + st.cls;
+    $('#statusBadge').innerHTML = icon(st.icon) + st.label;
+    // 仅「已发布且有修改稿」时按 Tab 显示线上版；其余状态一律展示当前稿件
+    var showingVersion = (doc.status === 'published' && currentVersion === 'online')
+      ? doc.publishedVersion : doc.draftVersion;
+    $('#versionBadge').innerHTML = icon('i-history') + '版本 ' + showingVersion;
+    $('#clearanceBadge').className = 'badge ' + (CLEARANCE_CLS[doc.clearance] || 'badge--neutral');
+    $('#clearanceBadge').innerHTML = icon('i-shield') + doc.clearance;
+
+    $('#docTitle').textContent = doc.title;
+    $('#docSub').innerHTML =
+      '<span>' + icon('i-user') + esc(doc.owner) + ' · ' + esc(doc.ownerOrg) + '</span>' +
+      '<span>' + icon('i-clock') + '更新于 ' + esc(doc.updatedAt) + '</span>' +
+      '<span>' + icon('i-file') + esc(doc.category) + ' · ' + esc(doc.type) + '</span>';
+
+    // 操作按钮
+    var actions = '';
+    if (doc.status === 'pending') {
+      actions += '<button class="btn btn--danger" type="button" data-act="withdraw">' + icon('i-undo') + '撤回申请</button>';
+    }
+    if (doc.status === 'rejected') {
+      actions += '<button class="btn btn--primary" type="button" data-act="edit">' + icon('i-edit') + '修改重提</button>';
+    } else {
+      actions += '<button class="btn btn--secondary" type="button" data-act="edit">' + icon('i-edit') + '编辑文档</button>';
+    }
+    actions += '<button class="btn btn--ghost" type="button" data-act="print">' + icon('i-print') + '打印</button>';
+    $('#docActions').innerHTML = actions;
+
+    // 状态提示条
+    var notice = $('#notice');
+    notice.className = 'notice ' + st.noticeCls;
+    if (doc.status === 'rejected') {
+      notice.innerHTML = icon(st.noticeIcon) + '<div class="notice__body"><strong>文档已被驳回</strong><div>' + esc(doc.rejectReason) +
+        '<span class="notice__meta">修改后可重新提交审核，届时线上版本不受影响。</span></div></div>';
+    } else {
+      var ntext = st.notice;
+      if (doc.status === 'pending' && doc.publishedVersion) ntext = st.notice.replace('</strong>', doc.publishedVersion + '</strong>');
+      notice.innerHTML = icon(st.noticeIcon) + '<div class="notice__body">' + ntext + (st.meta ? '<span class="notice__meta">' + esc(st.meta) + '</span>' : '') + '</div>';
+    }
+
+    // 版本切换
+    var sw = $('#versionSwitch');
+    if (doc.status === 'published' && doc.draftVersion !== doc.publishedVersion) {
+      sw.hidden = false;
+      sw.innerHTML =
+        '<button type="button" role="tab" data-ver="online" aria-selected="' + (currentVersion === 'online') + '" class="' + (currentVersion === 'online' ? 'is-active' : '') + '">' + icon('i-eye') + '线上版本 v' + doc.publishedVersion + '</button>' +
+        '<button type="button" role="tab" data-ver="draft" aria-selected="' + (currentVersion === 'draft') + '" class="' + (currentVersion === 'draft' ? 'is-active' : '') + '">' + icon('i-edit') + '我的提交稿 v' + doc.draftVersion + '</button>';
+      $('#readerHint').textContent = currentVersion === 'online' ? '当前展示线上已发布内容' : '当前展示待审稿件，读者暂不可见';
+    } else {
+      sw.hidden = true;
+      sw.innerHTML = '';
+      $('#readerHint').textContent = doc.status === 'draft' ? '草稿内容，仅自己可见' : '当前展示提交的稿件内容';
+    }
+
+    // 正文
+    var bodyHtml = '';
+    if (doc.status === 'published' && doc.online) {
+      bodyHtml = currentVersion === 'draft' ? doc.draft.body : doc.online.body;
+    } else {
+      bodyHtml = doc.only.body;
+    }
+    $('#article').innerHTML =
+      '<div class="article__meta">' +
+        '<span class="article__tag">' + icon('i-tag') + esc(doc.category) + '</span>' +
+        '<span>' + esc(doc.summary) + '</span>' +
+      '</div>' + bodyHtml +
+      '<div class="article__foot"><span>' + icon('i-file') + ' 文档编号：' + esc(doc.id.toUpperCase()) + '</span>' +
+      '<span>最后更新：' + esc(doc.updatedAt) + '</span></div>';
+
+    // 元信息
+    $('#metaList').innerHTML =
+      '<dt>分类</dt><dd>' + esc(doc.category) + '</dd>' +
+      '<dt>密级</dt><dd><span class="clearance ' + (CLEARANCE_CLS[doc.clearance] || '') + '">' + icon('i-shield') + esc(doc.clearance) + '</span></dd>' +
+      '<dt>标签</dt><dd><div class="tag-row">' + doc.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div></dd>' +
+      '<dt>版本</dt><dd>' + esc(doc.baseVersion) + ' → ' + esc(doc.draftVersion) + '</dd>' +
+      '<dt>创建人</dt><dd>' + esc(doc.owner) + '</dd>' +
+      '<dt>所属组织</dt><dd>' + esc(doc.ownerOrg) + '</dd>';
+
+    // 附件
+    $('#attachCount').textContent = doc.attachments.length + ' 个文件';
+    $('#attachments').innerHTML = doc.attachments.length
+      ? doc.attachments.map(function (a) {
+          return '<div class="attachment">' +
+            '<div class="attachment__icon">' + esc(a.ext) + '</div>' +
+            '<div class="attachment__info"><div class="attachment__name" title="' + esc(a.name) + '">' + esc(a.name) + '</div>' +
+            '<div class="attachment__sub">' + a.size + ' MB · ' + esc(a.version) + ' · ' + esc(a.addedAt) + '</div></div>' +
+            '<button class="attachment__dl" type="button" data-act="download" title="下载附件" aria-label="下载 ' + esc(a.name) + '">' + icon('i-download') + '</button>' +
+          '</div>';
+        }).join('')
+      : '<div class="empty-mini">暂无附件</div>';
+
+    // 版本时间线
+    $('#timeline').innerHTML = doc.versions.map(function (v, i) {
+      var isCurrent = (v.version === showingVersion);
+      return '<li class="' + (isCurrent ? 'is-current' : '') + '">' +
+        '<div class="timeline__row"><span class="timeline__ver">' + esc(v.version) + '</span>' +
+        '<span class="timeline__dot" style="background:' + (STATUS_DOT[v.status] || 'var(--border-strong)') + '"></span>' +
+        '<span class="timeline__label">' + esc(v.label) + '</span></div>' +
+        '<div class="timeline__time">' + esc(v.time) + ' · ' + esc(v.operator) + '</div></li>';
+    }).join('');
+
+    // 底部操作条
+    $('#footerInfo').innerHTML = '<strong>' + esc(doc.title) + '</strong> · ' + st.label + ' · 版本 ' + showingVersion;
+    var footer = '';
+    footer += '<button class="btn btn--secondary" type="button" data-act="back">' + icon('i-chev-left') + '返回列表</button>';
+    if (doc.attachments.length) footer += '<button class="btn btn--secondary" type="button" data-act="download">' + icon('i-download') + '下载附件</button>';
+    footer += '<button class="btn btn--primary" type="button" data-act="edit">' + icon('i-edit') + (doc.status === 'rejected' ? '修改重提' : '编辑文档') + '</button>';
+    $('#footerBtns').innerHTML = footer;
+
+    // 演示器
+    $('#demoRow').innerHTML = Object.keys(STATUS).map(function (k) {
+      return '<button type="button" data-demo="' + k + '" class="' + (k === currentKey ? 'is-active' : '') + '">' + STATUS[k].label + '</button>';
+    }).join('');
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    var h = document.documentElement;
+    var scrollable = h.scrollHeight - h.clientHeight;
+    var pct = scrollable > 0 ? Math.min(100, Math.max(0, (h.scrollTop / scrollable) * 100)) : 0;
+    $('#progressBar').style.width = pct + '%';
+  }
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener('click', function (e) {
+    var demo = e.target.closest('[data-demo]');
+    if (demo) { currentKey = demo.getAttribute('data-demo'); currentVersion = 'online'; render(); return; }
+
+    var ver = e.target.closest('[data-ver]');
+    if (ver) { currentVersion = ver.getAttribute('data-ver'); render(); return; }
+
+    var act = e.target.closest('[data-act]');
+    if (!act) return;
+    var name = act.getAttribute('data-act');
+    if (name === 'back') { toast('返回我的文档列表'); }
+    else if (name === 'edit') { toast(DOCS[currentKey].status === 'rejected' ? '进入编辑页，可修改后重新提交审核' : '进入编辑页'); }
+    else if (name === 'download') { toast('开始下载附件'); }
+    else if (name === 'withdraw') { toast('确认后撤回申请，文档回到草稿状态'); }
+    else if (name === 'print') { toast('调用浏览器打印'); }
+    else if (name === 'notify') { toast('暂无新的通知'); }
+  });
+
+  $('#themeToggle').addEventListener('click', function () {
+    var root = document.documentElement;
+    var dark = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    this.innerHTML = icon(dark ? 'i-sun' : 'i-moon');
+  });
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+
+  render();
+})();
+</script>
+</body>
+</html>

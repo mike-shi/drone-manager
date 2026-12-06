@@ -34,14 +34,13 @@ export class AuthInterceptor implements HttpInterceptor {
       catchError((err: unknown) => {
         if (err instanceof HttpErrorResponse && this.shouldRedirect(req, err)) {
           const isUnauthorized = err.status === 401;
+          console.log(isUnauthorized)
           if (isUnauthorized) this.auth.clearToken();
           const message = isUnauthorized
             ? '登录已失效，请重新登录'
             : '当前账号无访问权限，请重新登录';
           this.ui.showToast(message);
-          void this.router.navigate(['/login'], {
-            queryParams: { returnUrl: this.router.url },
-          });
+          this.router.navigate(['/login'], {queryParams: { returnUrl: this.router.url }});
         }
         // 继续抛出，保留各服务既有的错误提示与加载状态处理
         return throwError(() => err);

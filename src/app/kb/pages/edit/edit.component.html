@@ -63,7 +63,7 @@
         <div class="doc-file-row" *ngFor="let file of attachments">
           <span class="doc-file-icon"><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg></span>
           <div><div class="doc-file-name">{{ file.name }}</div><div class="doc-file-meta">{{ file.sizeMB }} MB · {{ file.version }}</div></div>
-          <button class="doc-link doc-link--danger doc-file-action" type="button" (click)="removeAttachment(file)">移除</button>
+          <button style="width: 44px" class="doc-link doc-link--danger doc-file-action" type="button" (click)="removeAttachment(file)">移除</button>
         </div>
         <div *ngIf="!attachments.length" style="font-size:12px;color:var(--kb-text-tertiary)">暂无附件</div>
       </div>
