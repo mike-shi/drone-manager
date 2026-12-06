@@ -52,6 +52,11 @@ export const KB_ROUTES: Routes = [
         loadComponent: () => import('./pages/upload/upload.component').then((m) => m.UploadComponent),
       },
       {
+        path: 'documents/view/:id',
+        title: '文档查看 · 集团知识中心',
+        loadComponent: () => import('./pages/viewer/viewer.component').then((m) => m.ViewerComponent),
+      },
+      {
         path: 'documents/edit/:id',
         title: '编辑文档 · 集团知识中心',
         loadComponent: () => import('./pages/edit/edit.component').then((m) => m.EditComponent),

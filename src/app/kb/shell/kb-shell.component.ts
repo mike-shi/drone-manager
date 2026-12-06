@@ -100,6 +100,7 @@ export class KbShellComponent implements OnInit, OnDestroy {
       '/kb/review': '审核中心',
     };
     const url = this.cleanUrl;
+    if (url.startsWith('/kb/documents/view/')) return '文档查看';
     if (url.startsWith('/kb/documents/edit/')) return '编辑文档';
     if (url.startsWith('/kb/review/')) return '审核详情';
     return titles[url] ?? '集团知识中心';
@@ -113,7 +114,7 @@ export class KbShellComponent implements OnInit, OnDestroy {
     if (item.toastText) return false;
     const url = this.cleanUrl;
     if (item.link === '/kb/review') return url === '/kb/review' || url.startsWith('/kb/review/');
-    if (item.link === '/kb/documents') return url === '/kb/documents' || url.startsWith('/kb/documents/edit/');
+    if (item.link === '/kb/documents') return url === '/kb/documents' || url.startsWith('/kb/documents/edit/') || url.startsWith('/kb/documents/view/');
     return url === item.link;
   }
 

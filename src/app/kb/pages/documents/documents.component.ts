@@ -46,7 +46,7 @@ export class DocumentsComponent implements OnInit {
   }
 
   open(doc: KbDocument): void {
-    this.ui.showToast(`《${doc.title}》当前状态：${STATUS_LABELS[doc.status]}`);
+    void this.router.navigate(['/kb/documents/view', doc.id]);
   }
 
   edit(doc: KbDocument): void {

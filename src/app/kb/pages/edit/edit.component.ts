@@ -122,6 +122,7 @@ export class EditComponent implements OnInit {
     input.value = '';
     if (!file) return;
     const ext = (file.name.split('.').pop() || '').toUpperCase();
+    console.log(ext)
     if (!ALLOWED_EXTS.includes(ext)) {
       this.ui.showToast(`不支持的格式：${file.name}`);
       return;

@@ -33,6 +33,8 @@ export interface KbDocument {
   draftVersion: string;
   publishedVersion?: string;
   bodyHtml: string;
+  /** 线上版本正文；后端提供该字段时，已发布文档可切换查看线上版与提交稿 */
+  onlineHtml?: string;
   attachments: KbAttachment[];
   changeReason?: string;
   rejectReason?: string;

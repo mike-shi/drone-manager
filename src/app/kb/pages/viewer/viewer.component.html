@@ -1,0 +1,152 @@
+<div class="vw-progress" aria-hidden="true"><div class="vw-progress-bar" [style.width.%]="progress"></div></div>
+
+<div class="vw-wrap" *ngIf="doc; else loadingTpl">
+  <button class="vw-back" type="button" (click)="goBack()">
+    <svg aria-hidden="true"><use href="#kb-icon-chevron-right"></use></svg>返回我的文档
+  </button>
+
+  <!-- 文档头部 -->
+  <div class="vw-head">
+    <div class="vw-head-main">
+      <div class="vw-badges">
+        <span class="doc-badge" [ngClass]="statusClasses[doc.status]">{{ statusLabels[doc.status] }}</span>
+        <span class="vw-badge vw-badge--neutral">
+          <svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>版本 {{ showingVersion }}
+        </span>
+        <span class="vw-badge" [ngClass]="clearanceClass">
+          <svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>{{ doc.clearance }}
+        </span>
+      </div>
+      <h1 class="vw-title">{{ doc.title }}</h1>
+      <div class="vw-sub">
+        <span><svg aria-hidden="true"><use href="#kb-icon-user"></use></svg>{{ doc.owner }} · {{ doc.ownerOrg }}</span>
+        <span><svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg>更新于 {{ doc.updatedAt }}</span>
+        <span><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg>{{ doc.category }} · {{ doc.type }}</span>
+      </div>
+    </div>
+    <div class="doc-actions">
+      <button *ngIf="doc.status === 'pending'" class="doc-btn doc-btn--danger" type="button" [disabled]="busy" (click)="withdraw()">
+        <svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>撤回申请
+      </button>
+      <button class="doc-btn" [class.doc-btn--primary]="doc.status === 'rejected'" [class.doc-btn--secondary]="doc.status !== 'rejected'" type="button" (click)="edit()">
+        <svg aria-hidden="true"><use href="#kb-icon-edit"></use></svg>{{ doc.status === 'rejected' ? '修改重提' : '编辑文档' }}
+      </button>
+      <button class="doc-btn doc-btn--secondary" type="button" (click)="print()">
+        <svg aria-hidden="true"><use href="#kb-icon-file"></use></svg>打印
+      </button>
+    </div>
+  </div>
+
+  <!-- 状态提示条 -->
+  <div class="vw-notice vw-notice--info" *ngIf="doc.status === 'draft'">
+    <svg aria-hidden="true"><use href="#kb-icon-info"></use></svg>
+    <div>这是一份<strong>草稿，仅自己可见</strong>，尚未进入审核流程。<span class="vw-notice-meta">完成内容后可提交审核。</span></div>
+  </div>
+  <div class="vw-notice vw-notice--pending" *ngIf="doc.status === 'pending'">
+    <svg aria-hidden="true"><use href="#kb-icon-clock"></use></svg>
+    <div>文档正在管理员审核中，<strong>线上仍显示旧版本 {{ doc.baseVersion }}</strong>，本稿通过审核后才会替换上线。<span class="vw-notice-meta">审核一般在一个工作日内完成。</span></div>
+  </div>
+  <div class="vw-notice vw-notice--info" *ngIf="doc.status === 'published'">
+    <svg aria-hidden="true"><use href="#kb-icon-check"></use></svg>
+    <div>该文档<strong>已发布到知识库</strong>，拥有权限的用户可以查阅。</div>
+  </div>
+  <div class="vw-notice vw-notice--danger" *ngIf="doc.status === 'rejected'">
+    <svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>
+    <div><strong>文档已被驳回</strong><div>{{ doc.rejectReason || '请修改后重新提交审核。' }}</div>
+      <span class="vw-notice-meta">修改后可重新提交审核，届时线上版本不受影响。</span></div>
+  </div>
+
+  <!-- 两栏 -->
+  <div class="vw-grid">
+    <article class="vw-reader">
+      <div class="vw-reader-bar">
+        <div class="vw-version-switch" *ngIf="canSwitchVersion" role="tablist" aria-label="版本切换">
+          <button type="button" role="tab" [class.is-active]="versionMode === 'online'" [attr.aria-selected]="versionMode === 'online'" (click)="switchVersion('online')">
+            <svg aria-hidden="true"><use href="#kb-icon-eye"></use></svg>线上版本 {{ doc.publishedVersion }}
+          </button>
+          <button type="button" role="tab" [class.is-active]="versionMode === 'draft'" [attr.aria-selected]="versionMode === 'draft'" (click)="switchVersion('draft')">
+            <svg aria-hidden="true"><use href="#kb-icon-edit"></use></svg>我的提交稿 {{ doc.draftVersion }}
+          </button>
+        </div>
+        <div class="vw-hint"><svg aria-hidden="true"><use href="#kb-icon-eye"></use></svg>{{ readerHint }}</div>
+      </div>
+      <div class="vw-article">
+        <div class="vw-article-meta">
+          <span class="vw-article-tag"><svg aria-hidden="true"><use href="#kb-icon-filter"></use></svg>{{ doc.category }}</span>
+          <span>{{ doc.summary }}</span>
+        </div>
+        <div class="vw-article-body" [innerHTML]="bodyHtml"></div>
+        <div class="vw-article-foot">
+          <span><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg>文档编号：{{ doc.id.toUpperCase() }}</span>
+          <span>最后更新：{{ doc.updatedAt }}</span>
+        </div>
+      </div>
+    </article>
+
+    <aside class="vw-side">
+      <section class="vw-panel">
+        <div class="vw-panel-head"><h2><svg aria-hidden="true"><use href="#kb-icon-info"></use></svg>文档信息</h2></div>
+        <div class="vw-panel-body">
+          <dl class="vw-meta">
+            <dt>分类</dt><dd>{{ doc.category }}</dd>
+            <dt>密级</dt><dd><span class="vw-badge" [ngClass]="clearanceClass"><svg aria-hidden="true"><use href="#kb-icon-shield"></use></svg>{{ doc.clearance }}</span></dd>
+            <dt>标签</dt><dd><div class="vw-tags"><span class="vw-tag" *ngFor="let tag of doc.tags">{{ tag }}</span><span *ngIf="!doc.tags.length" class="vw-muted">无</span></div></dd>
+            <dt>版本</dt><dd>{{ doc.baseVersion }} → {{ doc.draftVersion }}</dd>
+            <dt>创建人</dt><dd>{{ doc.owner }}</dd>
+            <dt>所属组织</dt><dd>{{ doc.ownerOrg }}</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="vw-panel">
+        <div class="vw-panel-head"><h2><svg aria-hidden="true"><use href="#kb-icon-file"></use></svg>附件</h2><span class="vw-muted">{{ doc.attachments.length }} 个文件</span></div>
+        <div class="vw-panel-body">
+          <div class="vw-attachment" *ngFor="let file of doc.attachments">
+            <span class="vw-attachment-icon">{{ file.ext }}</span>
+            <div class="vw-attachment-info">
+              <div class="vw-attachment-name" [title]="file.name">{{ file.name }}</div>
+              <div class="vw-muted">{{ file.sizeMB }} MB · {{ file.version }} · {{ file.addedAt }}</div>
+            </div>
+            <button class="vw-attachment-dl" type="button" [attr.aria-label]="'下载 ' + file.name" (click)="download(file)">
+              <svg aria-hidden="true"><use href="#kb-icon-download"></use></svg>
+            </button>
+          </div>
+          <div *ngIf="!doc.attachments.length" class="vw-muted vw-empty">暂无附件</div>
+        </div>
+      </section>
+
+      <section class="vw-panel">
+        <div class="vw-panel-head"><h2><svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>版本记录</h2></div>
+        <div class="vw-panel-body">
+          <ol class="vw-timeline">
+            <li *ngFor="let v of versions" [class.is-current]="v.version === showingVersion">
+              <div class="vw-timeline-row">
+                <span class="vw-timeline-ver">{{ v.version }}</span>
+                <span class="vw-timeline-dot" [class.vw-timeline-dot--pending]="v.status === 'pending'" [class.vw-timeline-dot--published]="v.status === 'published'" [class.vw-timeline-dot--rejected]="v.status === 'rejected'"></span>
+                <span class="vw-timeline-label">{{ v.label }}</span>
+              </div>
+              <div class="vw-timeline-time">{{ v.time }} · {{ v.operator }}</div>
+            </li>
+            <li *ngIf="!versions.length" class="vw-muted">暂无版本记录</li>
+          </ol>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="vw-loading">{{ loading ? '正在加载文档…' : '文档不存在或无权查看' }}</div>
+</ng-template>
+
+<!-- 底部操作条 -->
+<div class="vw-action-bar" *ngIf="doc">
+  <div class="vw-action-inner">
+    <div class="vw-action-info"><strong>{{ doc.title }}</strong> · {{ statusLabels[doc.status] }} · 版本 {{ showingVersion }}</div>
+    <div class="vw-action-btns">
+      <button class="doc-btn doc-btn--secondary" type="button" (click)="goBack()"><svg aria-hidden="true"><use href="#kb-icon-chevron-right"></use></svg>返回列表</button>
+      <button *ngIf="doc.attachments.length" class="doc-btn doc-btn--secondary" type="button" (click)="download(doc.attachments[0])"><svg aria-hidden="true"><use href="#kb-icon-download"></use></svg>下载附件</button>
+      <button class="doc-btn doc-btn--primary" type="button" (click)="edit()"><svg aria-hidden="true"><use href="#kb-icon-edit"></use></svg>{{ doc.status === 'rejected' ? '修改重提' : '编辑文档' }}</button>
+    </div>
+  </div>
+</div>
