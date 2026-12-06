@@ -50,7 +50,7 @@ export class KbShellComponent implements OnInit, OnDestroy {
           { label: '首页', link: '/kb/home', icon: 'home' },
           { label: '知识目录', link: '/kb/directory', icon: 'folder' },
           { label: '统一检索', link: '/kb/search', icon: 'search' },
-          { label: '知识预览', link: '/kb/preview', icon: 'file' },
+          // { label: '知识预览', link: '/kb/preview', icon: 'file' },
         ],
       },
       {
