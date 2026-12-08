@@ -59,7 +59,8 @@
               "node_modules/cesium/Build/Cesium/Widgets/widgets.css",
               "src/styles.scss",
               "src/kb-theme.scss",
-              "src/login-theme.scss"
+              "src/login-theme.scss",
+              "node_modules/ng-zorro-antd/ng-zorro-antd.min.css"
             ],
             "scripts": [
               {

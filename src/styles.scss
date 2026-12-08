@@ -1,10 +1,5 @@
-/* ============================================================
-   HighLower 低空管理平台 — 全局样式
-   基于 design-system/MASTER.md
-   ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
-//@import 'perfect-scrollbar/css/perfect-scrollbar.css';
+//@import "ng-zorro-antd/ng-zorro-antd.css";
 
 :root {
   /* 基础色 */
@@ -64,7 +59,7 @@
 html,
 body {
   height: 100%;
-  font-family: var(--font-ui);
+  //font-family: var(--font-ui);
   font-size: 14px;
   color: var(--bg-deep);
   background: var(--bg);
@@ -73,7 +68,7 @@ body {
 }
 
 .mono {
-  font-family: var(--font-mono);
+  //font-family: var(--font-mono);
 }
 
 .muted {

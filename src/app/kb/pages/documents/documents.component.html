@@ -5,7 +5,7 @@
   </div>
   <div class="doc-actions">
     <button class="doc-btn doc-btn--secondary" type="button" (click)="createBlank()">
-      <svg aria-hidden="true"><use href="#kb-icon-plus"></use></svg>新建空白文档
+      <svg aria-hidden="true"><use href="#kb-icon-plus"></use></svg>新建文档
     </button>
     <button class="doc-btn doc-btn--primary" type="button" (click)="goUpload()">
       <svg aria-hidden="true"><use href="#kb-icon-upload"></use></svg>上传文档
@@ -56,8 +56,12 @@
       <svg aria-hidden="true"><use href="#kb-icon-search"></use></svg>
       <input type="search" [(ngModel)]="searchText" placeholder="搜索文档标题" aria-label="搜索我的文档">
     </div>
-    <select class="doc-select" style="width:150px" aria-label="按分类筛选"><option>全部分类</option><option>制度规范</option><option>技术方案</option><option>操作手册</option></select>
-    <select class="doc-select" style="width:150px" aria-label="排序方式"><option>最近更新</option><option>创建时间</option><option>标题</option></select>
+<!--    <nz-select>-->
+<!--      -->
+<!--    </nz-select>-->
+<!--    -->
+<!--    <select class="doc-select" style="width:150px" aria-label="按分类筛选"><option>全部分类</option><option>制度规范</option><option>技术方案</option><option>操作手册</option></select>-->
+<!--    <select class="doc-select" style="width:150px" aria-label="排序方式"><option>最近更新</option><option>创建时间</option><option>标题</option></select>-->
   </div>
   <div class="doc-table-wrap">
     <table class="doc-table">

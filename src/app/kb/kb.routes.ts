@@ -62,6 +62,11 @@ export const KB_ROUTES: Routes = [
         loadComponent: () => import('./pages/edit/edit.component').then((m) => m.EditComponent),
       },
       {
+        path: 'documents/new',
+        title: '新建文档 · 集团知识中心',
+        loadComponent: () => import('./pages/edit/edit.component').then((m) => m.EditComponent),
+      },
+      {
         path: 'review',
         title: '审核中心 · 集团知识中心',
         canActivate: [adminGuard],

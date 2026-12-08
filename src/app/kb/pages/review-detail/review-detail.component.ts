@@ -27,6 +27,7 @@ export class ReviewDetailComponent implements OnInit {
   rejectReason = '';
   rejectInvalid = false;
   modal: 'approve' | 'reject' | null = null;
+  checkedCount = 0
 
   ngOnInit(): void {
     if (!this.docs.isAdmin) {
@@ -45,9 +46,9 @@ export class ReviewDetailComponent implements OnInit {
     });
   }
 
-  get checkedCount(): number {
-    return this.task?.checklist.filter((c) => c.checked).length || 0;
-  }
+  // get checkedCount(): number {
+  //   return this.task?.checklist.filter((c) => c.checked).length || 0;
+  // }
 
   get previewHtml(): string {
     if (this.showDiff) return this.task?.diffHtml || this.draftHtml;
@@ -56,6 +57,8 @@ export class ReviewDetailComponent implements OnInit {
 
   toggleCheck(index: number): void {
     if (this.task) this.docs.toggleCheck(this.task.id, index).subscribe();
+    this.checkedCount = this.task.checklist.filter(item => item.checked === true).length
+    console.log(this.task)
   }
 
   openApprove(): void {

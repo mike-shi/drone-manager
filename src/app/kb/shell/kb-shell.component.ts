@@ -57,7 +57,7 @@ export class KbShellComponent implements OnInit, OnDestroy {
         label: '我的工作台',
         items: [
           { label: '我的文档', link: '/kb/documents', icon: 'file' },
-          { label: '上传文档', link: '/kb/documents/upload', icon: 'upload' },
+          { label: '新建文档', link: '/kb/documents/new', icon: 'upload' },
           { label: '通知中心', link: '/kb/notifications', icon: 'bell' },
         ],
       },
@@ -95,7 +95,7 @@ export class KbShellComponent implements OnInit, OnDestroy {
       '/kb/organization': '身份与组织',
       '/kb/permission': '权限中心',
       '/kb/documents': '我的文档',
-      '/kb/documents/upload': '上传文档',
+      '/kb/documents/new': '新建文档',
       '/kb/notifications': '通知中心',
       '/kb/review': '审核中心',
     };

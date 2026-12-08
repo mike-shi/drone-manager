@@ -47,18 +47,18 @@
       </div>
     </div>
 
-    <div class="doc-card">
-      <div class="doc-card-head"><h2 class="doc-card-title">审核检查项</h2><span style="font-size:12px;color:var(--kb-text-tertiary)">{{ checkedCount }} / {{ task?.checklist.length || 0 }} 已确认</span></div>
-      <div class="doc-card-body">
-        <label class="doc-check-row" *ngFor="let check of task?.checklist; let i = index">
-          <input type="checkbox" [checked]="check.checked" (change)="toggleCheck(i)">{{ check.label }}
-        </label>
-        <div class="doc-notice doc-notice--warning" style="margin-top:14px;margin-bottom:0">
-          <svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>
-          <div>请确认数值变更与制度原文一致后再通过。</div>
-        </div>
-      </div>
-    </div>
+<!--    <div class="doc-card">-->
+<!--      <div class="doc-card-head"><h2 class="doc-card-title">审核检查项</h2><span style="font-size:12px;color:var(&#45;&#45;kb-text-tertiary)">{{ checkedCount }} 已确认</span></div>-->
+<!--      <div class="doc-card-body">-->
+<!--        <label class="doc-check-row" *ngFor="let check of task?.checklist; let i = index">-->
+<!--          <input type="checkbox" [checked]="check.checked" (change)="toggleCheck(i)">{{ check.label }}-->
+<!--        </label>-->
+<!--        <div class="doc-notice doc-notice&#45;&#45;warning" style="margin-top:14px;margin-bottom:0">-->
+<!--          <svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>-->
+<!--          <div>请确认数值变更与制度原文一致后再通过。</div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
 
     <div class="doc-card">
       <div class="doc-card-head"><h2 class="doc-card-title">审核意见</h2></div>
