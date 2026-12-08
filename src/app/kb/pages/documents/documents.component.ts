@@ -7,11 +7,12 @@ import { KbDocumentService } from '../../data/kb-document.service';
 import {
   KbDocument, KbDocumentStats, KbSubmitDto, STATUS_CLASSES, STATUS_LABELS,
 } from '../../data/kb-document.types';
+import {NzSelectModule} from "ng-zorro-antd/select";
 
 @Component({
   selector: 'app-kb-documents',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NzSelectModule],
   templateUrl: './documents.component.html',
 })
 export class DocumentsComponent implements OnInit {
@@ -64,13 +65,15 @@ export class DocumentsComponent implements OnInit {
   }
 
   createBlank(): void {
-    const dto: KbSubmitDto = {
-      title: '未命名文档', category: '制度规范', clearance: '内部', tags: [],
-      summary: '', bodyHtml: '<p>（正文待补充）</p>', attachments: [], changeReason: '',
-    };
-    this.docs.createDraft(dto).subscribe((doc) => {
-      this.ui.showToast('已创建空白草稿');
-      void this.router.navigate(['/kb/documents/edit', doc.id]);
-    });
+    // const dto: KbSubmitDto = {
+    //   title: '未命名文档', category: '制度规范', clearance: '内部', tags: [],
+    //   summary: '', bodyHtml: '<p>（正文待补充）</p>', attachments: [], changeReason: '',
+    // };
+    this.router.navigate(['/kb/documents/new']);
+
+    // this.docs.createDraft(dto).subscribe((doc) => {
+    //   this.ui.showToast('已创建空白草稿');
+    //   this.router.navigate(['/kb/documents/edit', doc.id]);
+    // });
   }
 }

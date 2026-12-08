@@ -8,6 +8,7 @@ import { KbDocumentService } from '../../data/kb-document.service';
 import {
   KbAttachment, KbClearance, KbDocument, KbSubmitDto, KbVersionEvent,
 } from '../../data/kb-document.types';
+import {NzSelectModule} from "ng-zorro-antd/select";
 
 const ALLOWED_EXTS = ['PDF', 'DOC', 'DOCX', 'MD', 'XLS', 'XLSX'];
 const MAX_SIZE = 100 * 1024 * 1024;
@@ -15,7 +16,7 @@ const MAX_SIZE = 100 * 1024 * 1024;
 @Component({
   selector: 'app-kb-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NzSelectModule],
   templateUrl: './edit.component.html',
 })
 export class EditComponent implements OnInit {
@@ -43,7 +44,9 @@ export class EditComponent implements OnInit {
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id') || '';
-    this.getDocumentInfo()
+    if (this.id) {
+      this.getDocumentInfo()
+    }
   }
 
   getDocumentInfo() {

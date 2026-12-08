@@ -73,7 +73,7 @@ html[data-kb-theme='dark'] body.kb-body {
   min-height: 100vh;
   background: var(--kb-background);
   color: var(--kb-text);
-  font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  //font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -810,7 +810,7 @@ html[data-kb-theme='dark'] .kb-app .icon-button .moon-icon { display: none; }
    ============================================================ */
 .kb-app .vw-progress { position: fixed; top: var(--kb-topbar-height); left: var(--kb-sidebar-width); right: 0; z-index: 45; height: 3px; background: transparent; pointer-events: none; }
 .kb-app .vw-progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--kb-primary), var(--kb-published)); transition: width 80ms linear; }
-.kb-app .vw-wrap { max-width: 1320px; margin: 0 auto; padding: 24px 28px 112px; }
+.kb-app .vw-wrap { padding: 0px 28px 112px; }
 .kb-app .vw-back { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; margin-left: -8px; padding: 0 8px; border-radius: 6px; color: var(--kb-text-secondary); font-size: 12px; font-weight: 600; }
 .kb-app .vw-back svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; transform: rotate(180deg); }
 .kb-app .vw-back:hover { color: var(--kb-primary); background: var(--kb-primary-soft); }

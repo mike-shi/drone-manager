@@ -1,8 +1,8 @@
 <div class="doc-page-head">
   <div>
     <button class="doc-back" type="button" (click)="goBack()"><svg aria-hidden="true" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8"><use href="#kb-icon-chevron-right"></use></svg>返回我的文档</button>
-    <h1 class="doc-title">编辑文档</h1>
-    <p class="doc-desc">{{ doc?.title || '加载中…' }} · <span class="doc-badge badge-pending">编辑中 · 草稿 {{ doc?.draftVersion }}</span></p>
+    <h1 class="doc-title">{{id ? '编辑文档' : '新建文档'}}</h1>
+<!--    <p class="doc-desc">{{ doc?.title || '加载中…' }} · <span class="doc-badge badge-pending">编辑中 · 草稿 {{ doc?.draftVersion }}</span></p>-->
   </div>
   <div class="doc-actions">
     <button class="doc-btn doc-btn--secondary" type="button" (click)="preview()"><svg aria-hidden="true"><use href="#kb-icon-eye"></use></svg>预览</button>
@@ -11,10 +11,10 @@
   </div>
 </div>
 
-<div class="doc-notice doc-notice--warning">
-  <svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>
-  <div><strong>线上版本仍为 {{ doc?.baseVersion }}。</strong>你正在编辑的 {{ doc?.draftVersion }} 草稿提交后，读者不会立即看到变化；管理员审核通过后才会替换线上内容。</div>
-</div>
+<!--<div class="doc-notice doc-notice&#45;&#45;warning">-->
+<!--  <svg aria-hidden="true"><use href="#kb-icon-alert"></use></svg>-->
+<!--  <div><strong>线上版本仍为 {{ doc?.baseVersion }}。</strong>你正在编辑的 {{ doc?.draftVersion }} 草稿提交后，读者不会立即看到变化；管理员审核通过后才会替换线上内容。</div>-->
+<!--</div>-->
 
 <div class="doc-split">
   <div class="doc-card">
@@ -46,7 +46,14 @@
       <div class="doc-card-body">
         <div class="doc-form-grid">
           <div class="doc-field doc-form-full"><label class="doc-label" for="edTitle">标题</label><input class="doc-input" id="edTitle" [(ngModel)]="title"></div>
-          <div class="doc-field"><label class="doc-label" for="edCat">分类</label><select class="doc-select" id="edCat" [(ngModel)]="category"><option>制度规范</option><option>技术方案</option><option>操作手册</option></select></div>
+          <div class="doc-field"><label class="doc-label" for="edCat">分类</label>
+<!--            <nz-select [(ngModel)]="category">-->
+<!--              <nz-option nzValue="1" nzLabel="制度规范"></nz-option>-->
+<!--              <nz-option nzValue="2" nzLabel="技术方案"></nz-option>-->
+<!--              <nz-option nzValue="3" nzLabel="技术方案"></nz-option>-->
+<!--            </nz-select>-->
+            <select class="doc-select" id="edCat" [(ngModel)]="category"><option>制度规范</option><option>技术方案</option><option>技术方案</option></select>
+          </div>
           <div class="doc-field"><label class="doc-label" for="edLevel">密级</label><select class="doc-select" id="edLevel" [(ngModel)]="clearance"><option>公开</option><option>内部</option><option>机密</option></select></div>
           <div class="doc-field doc-form-full"><label class="doc-label" for="edTags">标签</label><input class="doc-input" id="edTags" [(ngModel)]="tagsText"></div>
         </div>
@@ -69,7 +76,7 @@
       </div>
     </div>
 
-    <div class="doc-card">
+    <div class="doc-card" *ngIf="id">
       <div class="doc-card-head"><h2 class="doc-card-title"><svg aria-hidden="true"><use href="#kb-icon-history"></use></svg>版本记录</h2></div>
       <div class="doc-card-body">
         <ol class="doc-timeline">
