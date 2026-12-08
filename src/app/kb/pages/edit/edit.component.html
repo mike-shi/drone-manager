@@ -47,11 +47,6 @@
         <div class="doc-form-grid">
           <div class="doc-field doc-form-full"><label class="doc-label" for="edTitle">标题</label><input class="doc-input" id="edTitle" [(ngModel)]="title"></div>
           <div class="doc-field"><label class="doc-label" for="edCat">分类</label>
-<!--            <nz-select [(ngModel)]="category">-->
-<!--              <nz-option nzValue="1" nzLabel="制度规范"></nz-option>-->
-<!--              <nz-option nzValue="2" nzLabel="技术方案"></nz-option>-->
-<!--              <nz-option nzValue="3" nzLabel="技术方案"></nz-option>-->
-<!--            </nz-select>-->
             <select class="doc-select" id="edCat" [(ngModel)]="category"><option>制度规范</option><option>技术方案</option><option>技术方案</option></select>
           </div>
           <div class="doc-field"><label class="doc-label" for="edLevel">密级</label><select class="doc-select" id="edLevel" [(ngModel)]="clearance"><option>公开</option><option>内部</option><option>机密</option></select></div>
