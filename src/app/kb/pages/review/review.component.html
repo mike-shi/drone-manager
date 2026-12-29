@@ -49,7 +49,16 @@
   </div>
   <div class="doc-table-wrap">
     <table class="doc-table">
-      <thead><tr><th>文档</th><th>提交人</th><th>变更类型</th><th>提交时间</th><th>等待时长</th><th style="text-align:right">操作</th></tr></thead>
+      <thead>
+      <tr>
+        <th>文档</th>
+        <th>提交人</th>
+        <th>变更类型</th>
+        <th>提交时间</th>
+<!--        <th>等待时长</th>-->
+        <th style="text-align:right">操作</th>
+      </tr>
+      </thead>
       <tbody>
         <tr *ngFor="let task of filtered">
           <td>
@@ -61,7 +70,7 @@
           <td>{{ task.submitter }}<div class="doc-table-sub">{{ task.submitterOrg }}</div></td>
           <td><span class="doc-badge" [ngClass]="task.type === '新增文档' ? 'badge-info' : 'badge-pending'">{{ task.type }}</span></td>
           <td>{{ task.submittedAt }}</td>
-          <td><span [style.color]="task.waiting.indexOf('2') === 0 ? 'var(--kb-danger)' : 'inherit'">{{ task.waiting }}</span></td>
+<!--          <td><span [style.color]="task.waiting.indexOf('2') === 0 ? 'var(&#45;&#45;kb-danger)' : 'inherit'">{{ task.waiting }}</span></td>-->
           <td><div class="doc-actions-cell"><button class="doc-link" type="button" (click)="open(task)">审核</button></div></td>
         </tr>
         <tr *ngIf="!filtered.length"><td colspan="6"><div class="doc-empty">没有待处理任务，所有申请都已审核完成</div></td></tr>
